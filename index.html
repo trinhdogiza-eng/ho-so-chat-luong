@@ -359,11 +359,13 @@ function blankProject(name) {
 function blankDay(date) {
   return {id: uid(), date, weather:'nang', works:[''], equips:[{name:'',qty:''}], labors:[{name:'',qty:''}], vs:'tot', atld:'tot', ykGs:'', ykNt:''};
 }
-const SAMPLE_NAME = 'Nhà máy điện gió Trường Sơn 3';
+const SAMPLE_NAME = '';   // để trống, người dùng tự điền tên dự án
+const OLD_SAMPLE = 'Nhà máy điện gió Trường Sơn 3';
 function sampleData() {
   // Dữ liệu mẫu lấy từ nhật ký cột đo gió (đã bỏ gói thầu/hợp đồng và tên cột)
-  const p = blankProject(SAMPLE_NAME);
+  const p = blankProject();
   Object.assign(p.info, {
+    ten: SAMPLE_NAME,
     goiThau:'', hangMuc:'', diaDiem:'',
     cdt:'P.TIỀM NĂNG GIÓ', gsCdt:'Nguyễn Văn Thế',
     tongThau:'CÔNG TY TNHH XÂY DỰNG VÀ THƯƠNG MẠI PHÚ XUÂN', gsTongThau:'Nguyễn Văn Minh',
@@ -405,7 +407,13 @@ const oldSample = S && Array.isArray(S.projects) && S.projects.length === 1 && S
 if (!S || !Array.isArray(S.projects) || !S.projects.length || oldSample) { S = {...sampleData(), sheet: S && S.sheet}; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 S.sheet = S.sheet || {url:'', key:''};
 // Bản mẫu trước còn tên nhà thầu và địa điểm: xóa đi
-S.projects.forEach(p => { if (p.info.ten === SAMPLE_NAME && p.info.dvtc === 'CÔNG TY TNHH AMV VIỆT NAM') { p.info.dvtc = p.info.diaDiem = ''; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} } });
+// Bản mẫu trước: bỏ tên dự án Trường Sơn 3, tên ĐVTC và địa điểm
+S.projects.forEach(p => {
+  const i = p.info; let ch = false;
+  if (i.ten === OLD_SAMPLE || i.ten === OLD_SAMPLE + ' (mẫu)') { i.ten = SAMPLE_NAME; ch = true; }
+  if (i.ten === SAMPLE_NAME && i.dvtc === 'CÔNG TY TNHH AMV VIỆT NAM') { i.dvtc = i.diaDiem = ''; ch = true; }
+  if (ch) try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+});
 let curDay = null;
 
 const P = () => S.projects.find(p => p.id === S.cur) || S.projects[0];
@@ -427,7 +435,7 @@ function toast(msg, ms = 2600) {
 function renderAll() {
   const p = P(); S.cur = p.id; sortDays(p);
   if (!p.days.find(d => d.id === curDay)) curDay = p.days.length ? p.days[p.days.length - 1].id : null;
-  $('#projSel').innerHTML = S.projects.map(x => `<option value="${x.id}" ${x.id === p.id ? 'selected' : ''}>${esc(x.info.hangMuc ? x.info.hangMuc + ' – ' : '')}${esc(x.info.ten)}</option>`).join('');
+  $('#projSel').innerHTML = S.projects.map(x => `<option value="${x.id}" ${x.id === p.id ? 'selected' : ''}>${esc(x.info.hangMuc ? x.info.hangMuc + ' – ' : '')}${esc(x.info.ten || '(Chưa đặt tên dự án)')}</option>`).join('');
   renderHead(); renderList(); renderForm(); renderPreview();
   $('#mode').className = S.sheet.url ? 'on' : '';
   $('#mode').innerHTML = '<i></i>' + (S.sheet.url ? 'Đã kết nối Google Sheet' : 'Lưu trên máy này (chưa kết nối Google Sheet)');
@@ -436,7 +444,7 @@ function renderHead() {
   const i = P().info;
   $('#pTag').textContent = i.hangMuc;
   $('#pTag').style.display = i.hangMuc ? 'inline-block' : 'none';
-  $('#pName').textContent = i.ten || '(Chưa đặt tên)';
+  $('#pName').textContent = i.ten || '(Chưa đặt tên dự án – bấm 🏢 Thông tin dự án để điền)';
   $('#pSub').innerHTML = [i.diaDiem && '<b>Địa điểm:</b> ' + esc(i.diaDiem), i.dvtc && '<b>ĐVTC:</b> ' + esc(i.dvtc)].filter(Boolean).join(' • ');
 }
 function summary(d) { return d.works.filter(Boolean).join('; ') || '(chưa nhập công việc)'; }
@@ -694,7 +702,6 @@ $('#bHelp').onclick = () => show('#mHelp');
 document.addEventListener('click', e => {
   if (!e.target.closest('[data-sample]')) return;
   const p = sampleData().projects[0];
-  p.info.ten = SAMPLE_NAME + ' (mẫu)';
   S.projects.push(p); S.cur = p.id; curDay = null; save(true);
   hide('#mHelp'); renderAll(); toast('✅ Đã thêm dự án mẫu – chọn ở ô danh sách dự án trên cùng.', 3500);
 });
