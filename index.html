@@ -309,28 +309,50 @@ function blankProject(name) {
 function blankDay(date) {
   return {id: uid(), date, weather:'nang', works:[''], equips:[{name:'',qty:''}], labors:[{name:'',qty:''}], vs:'tot', atld:'tot', ykGs:'', ykNt:''};
 }
+const SAMPLE_NAME = 'Nhà máy điện gió Trường Sơn 3';
 function sampleData() {
-  const p = blankProject('Công trình mẫu – có thể xóa');
+  // Dữ liệu mẫu lấy từ nhật ký cột đo gió (đã bỏ gói thầu/hợp đồng và tên cột)
+  const p = blankProject(SAMPLE_NAME);
   Object.assign(p.info, {
-    goiThau:'Thi công lắp dựng (ví dụ)', hangMuc:'HM-01', diaDiem:'Tỉnh …',
-    cdt:'Ban QLDA …', gsCdt:'Nguyễn Văn A', tongThau:'', gsTongThau:'',
-    dvtc:'Công ty …', qlNhatKy:'Trần Văn B', giamDoc:'Lê Văn C', quyenSo:'01', khoiCong: todayISO()
+    goiThau:'', hangMuc:'', diaDiem:'Huyện Khamkeuth, Tỉnh Bolikhamsai, CHDCND Lào',
+    cdt:'P.TIỀM NĂNG GIÓ', gsCdt:'Nguyễn Văn Thế',
+    tongThau:'CÔNG TY TNHH XÂY DỰNG VÀ THƯƠNG MẠI PHÚ XUÂN', gsTongThau:'Nguyễn Văn Minh',
+    dvtc:'CÔNG TY TNHH AMV VIỆT NAM', qlNhatKy:'Nguyễn Văn Tuấn', giamDoc:'VŨ TRUNG HIẾU',
+    quyenSo:'01', khoiCong:'2026-05-14'
   });
   p.staff = [
-    {ten:'Trần Văn B', chucDanh:'Chỉ huy trưởng', nhiemVu:'Quản lý chung công trường'},
-    {ten:'Phạm Văn D', chucDanh:'Cán bộ kỹ thuật', nhiemVu:'Giám sát kỹ thuật, an toàn'},
-  ];
-  const d = blankDay(todayISO());
-  d.works = ['Vận chuyển vật tư đến vị trí thi công', 'Định vị tim mốc'];
-  d.equips = [{name:'Máy kéo', qty:'1'}];
-  d.labors = [{name:'Công nhân', qty:'5'}];
-  p.days.push(d);
+    ['Nguyễn Văn Tuấn', 'Chỉ huy trưởng', 'Quản lý chung công trường'],
+    ['Nguyễn Đình Cung', 'Cán bộ kỹ thuật', 'Triển khai bản vẽ, giám sát kỹ thuật thi công'],
+    ['Nguyễn Văn Biên', 'Cán bộ kỹ thuật', 'Theo dõi tiến độ, an toàn lao động'],
+    ['Nguyễn Văn Quỳnh', 'Cán bộ kỹ thuật', 'Kiểm tra chất lượng vật liệu, nghiệm thu'],
+    ['Nguyễn Văn Tú', 'Cán bộ kỹ thuật', 'Trắc đạc, định vị vị trí móng trụ'],
+    ['Nguyễn Đình Bắc', 'Tổ trưởng tổ lắp dựng', 'Trực tiếp chỉ đạo tổ thi công lắp dựng cột'],
+  ].map(([ten, chucDanh, nhiemVu]) => ({ten, chucDanh, nhiemVu}));
+  const lapCot = ['Lắp dựng cột và phụ kiện', 'Căng cáp néo'];
+  [
+    ['2026-05-14', ['Vận chuyển vật tư lên vị trí thi công', 'Lấy mẫu thí nghiệm'], 'Máy kéo', 3, 5],
+    ['2026-05-31', ['Vận chuyển vật tư lên vị trí thi công'], 'Máy kéo', 3, 5],
+    ['2026-06-01', ['Phát quang vị trí thi công'], 'Máy múc', 1, 2],
+    ['2026-06-02', ['Đào hố móng chính', 'Nghiệm thu công tác đào hố móng chính', 'Lắp dựng móng cột', 'Đào hố móng neo', 'Nghiệm thu công tác đào hố móng neo', 'Lắp dựng móng neo'], 'Máy múc', 1, 5],
+    ['2026-06-03', ['Đào hố móng neo', 'Nghiệm thu công tác đào hố móng neo', 'Lắp dựng móng neo', 'Thi công hệ thống tiếp địa'], 'Máy múc', 1, 5],
+    ['2026-06-18', lapCot, 'Máy tời kéo', 1, 4],
+    ['2026-06-19', lapCot, 'Máy tời kéo', 1, 4],
+    ['2026-06-20', lapCot, 'Máy tời kéo', 1, 4],
+    ['2026-06-21', [...lapCot, 'Nghiệm thu công việc căng cáp néo'], 'Máy tời kéo', 1, 4],
+    ['2026-06-22', ['Nghiệm thu công tác lắp dựng cột thép', 'Nghiệm thu thiết bị đo gió trước khi lắp đặt', 'Lắp đặt thiết bị đo gió', 'Nghiệm thu công tác lắp đặt thiết bị', 'Nghiệm thu lắp đặt hệ thống tiếp địa', 'Dọn mặt bằng sau thi công'], 'Máy tời kéo', 1, 5],
+  ].forEach(([date, works, eq, eqQty, cn]) => {
+    const d = blankDay(date);
+    d.works = [...works]; d.equips = [{name:eq, qty:String(eqQty)}]; d.labors = [{name:'Công nhân', qty:String(cn)}];
+    p.days.push(d);
+  });
   return {projects:[p], cur:p.id, sheet:{url:'', key:''}};
 }
 
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
-if (!S || !Array.isArray(S.projects) || !S.projects.length) S = sampleData();
+// Máy nào vẫn chỉ có dự án mẫu cũ (bản đầu tiên) thì thay bằng dữ liệu mẫu mới
+const oldSample = S && Array.isArray(S.projects) && S.projects.length === 1 && S.projects[0].info.ten === 'Công trình mẫu – có thể xóa';
+if (!S || !Array.isArray(S.projects) || !S.projects.length || oldSample) { S = {...sampleData(), sheet: S && S.sheet}; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 S.sheet = S.sheet || {url:'', key:''};
 let curDay = null;
 
@@ -360,8 +382,8 @@ function renderAll() {
 }
 function renderHead() {
   const i = P().info;
-  $('#pTag').textContent = i.hangMuc || 'Chưa có hạng mục';
-  $('#pTag').style.display = 'inline-block';
+  $('#pTag').textContent = i.hangMuc;
+  $('#pTag').style.display = i.hangMuc ? 'inline-block' : 'none';
   $('#pName').textContent = i.ten || '(Chưa đặt tên)';
   $('#pSub').innerHTML = [i.diaDiem && '<b>Địa điểm:</b> ' + esc(i.diaDiem), i.dvtc && '<b>ĐVTC:</b> ' + esc(i.dvtc)].filter(Boolean).join(' • ');
 }
