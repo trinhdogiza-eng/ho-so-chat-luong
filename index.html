@@ -491,13 +491,13 @@ function renderForm() {
 const box = on => on ? '☑' : '☐';
 function lines(arr, min, fmt) {
   const out = arr.filter(x => fmt ? (x.name || x.qty) : x).map(fmt || (x => `<div class="ln"><span>- ${esc(x)}</span></div>`));
-  while (out.length < min) out.push('<div class="ln"><span>- .</span></div>');
+  while (out.length < min) out.push('<div class="ln"></div>');
   return out.join('');
 }
 function textLines(t, min) {
   const arr = String(t || '').split('\n').filter(s => s.trim());
   const out = arr.map(s => `<div class="ln"><span>${esc(s)}</span></div>`);
-  while (out.length < min) out.push('<div class="ln"><span>.</span></div>');
+  while (out.length < min) out.push('<div class="ln"></div>');
   return out.join('');
 }
 const qtyLine = x => `<div class="ln"><span>- ${esc(x.name)}</span><span>${x.qty !== '' ? 'SL: ' + esc(x.qty) : ''}</span></div>`;
