@@ -129,6 +129,56 @@ textarea.in{min-height:58px;resize:vertical}
 .page table.list th,.page table.list td{border:1px solid #000;padding:5px 6px;vertical-align:top}
 .page table.list th{background:#f0f0f0}
 
+/* ---------- Thẻ chuyển Nhật ký / Nghiệm thu ---------- */
+.tabs{display:flex;gap:6px;margin:0 0 12px}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:10px 10px 0 0;padding:9px 16px;font-weight:600;color:var(--muted)}
+.tabs button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+body.tab-nt .nk-only{display:none!important}
+body:not(.tab-nt) .nt-only{display:none!important}
+.ntg{padding:8px 14px 4px;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;background:var(--soft);border-bottom:1px solid var(--line)}
+.di.sub{padding-left:28px;border-left-width:3px}
+.di.sub .a{font-weight:500}
+.mini{width:100%;border-collapse:collapse;margin-top:4px}
+.mini th{font-size:11px;color:var(--muted);text-align:left;padding:3px 2px;font-weight:600}
+.mini td{padding:2px}
+.mini input[type=text],.mini input:not([type]){width:100%;border:1px solid var(--line);border-radius:6px;padding:5px 6px;font-size:13px}
+.mini td.ck{text-align:center;width:42px}
+.ckrow{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:4px}
+.ckrow label{display:flex;gap:5px;align-items:center;font-size:13px}
+.mini .x{border:0;background:none;color:#98a2b3;font-size:16px;width:24px;border-radius:6px}.mini .x:hover{color:var(--danger);background:#fef3f2}
+.icard{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+.icard:hover{background:var(--soft)}
+.icard small{display:block;color:var(--muted)}
+.back{border:0;background:none;color:#4b57d6;font-weight:600;padding:0;margin-bottom:6px}
+
+/* ---------- Trang in hồ sơ nghiệm thu ---------- */
+.page.nt{font-size:12.5pt}
+.page.nt p{margin:3px 0}
+.page.nt .qh2{text-align:center;font-weight:bold;line-height:1.5}
+.page.nt .qh2 span{font-weight:normal;display:block}
+.page.nt .noi{text-align:right;font-style:italic;margin:6px 0 4px}
+.page.nt h2{text-align:center;font-size:15pt;margin:2px 0 8px}
+.page.nt .soBB{text-align:center;font-weight:bold}
+.page.nt .nh{font-weight:bold;margin:8px 0 3px}
+.page.nt .hi{font-weight:bold;font-style:italic;margin:6px 0 2px}
+.page.nt .in{padding-left:28px}
+.page.nt .row2{display:grid;grid-template-columns:1fr 38%;padding-left:28px}
+.page.nt table.t{width:100%;border-collapse:collapse;margin:0 0 -1px}
+.page.nt table.t td,.page.nt table.t th{border:1px solid #000;padding:4px 6px;vertical-align:top}
+.page.nt table.t th{font-weight:bold;text-align:center;vertical-align:middle}
+.page.nt table.t .c{text-align:center}
+.page.nt table.t .k{width:13%;white-space:nowrap}
+.page.nt table.t .ttl{font-size:15pt;padding:7px}
+.page.nt table.hd td{text-align:center;vertical-align:middle}
+.page.nt table.hd tr:first-child td{font-size:11pt}
+.page.nt .ppg{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 10px;text-align:left;font-weight:normal;margin-top:4px}
+.page.nt .sig .n{margin-top:70px}
+.page.ntcover{display:flex;flex-direction:column;justify-content:space-between;min-height:270mm;border:2px solid #000;padding:20mm 14mm}
+.page.ntcover h1{text-align:center;font-size:22pt;margin:0}
+.page.ntcover .sub{text-align:center;font-size:14pt;margin-top:6px}
+.page.ntcover .kv2 p{margin:6px 0;text-transform:uppercase}
+.page.divider{min-height:270mm;display:flex;align-items:center;justify-content:center;text-align:center;font-size:22pt;font-weight:bold;line-height:1.4}
+
 #printArea{display:none}
 @page{size:A4;margin:8mm 6mm 10mm}
 @media print{
@@ -191,12 +241,34 @@ pre.code{background:#101828;color:#d0f0e6;border-radius:10px;padding:12px;font-s
       <h2 id="pName"></h2>
       <p id="pSub"></p>
     </div>
-    <button class="btn xl" id="bExcel">📗 Xuất Excel (.xlsx)</button>
-    <button class="btn pd" id="bPrintDay">🖨 In / PDF ngày này</button>
-    <button class="btn dk" id="bPrintAll">📘 In / PDF toàn bộ quyển</button>
+    <button class="btn xl nk-only" id="bExcel">📗 Xuất Excel (.xlsx)</button>
+    <button class="btn pd nk-only" id="bPrintDay">🖨 In / PDF ngày này</button>
+    <button class="btn dk nk-only" id="bPrintAll">📘 In / PDF toàn bộ quyển</button>
+    <button class="btn pd nt-only" id="bNtPrintOne">🖨 In / PDF phiếu đang chọn</button>
+    <button class="btn dk nt-only" id="bNtPrintAll">📘 In / PDF cả tập nghiệm thu</button>
   </section>
 
-  <div class="grid">
+  <div class="tabs">
+    <button data-tab="nk">📒 Nhật ký thi công</button>
+    <button data-tab="nt">📑 Hồ sơ nghiệm thu</button>
+  </div>
+
+  <div class="grid nt-only">
+    <aside class="card days">
+      <div class="h"><span>📑 Phiếu & biên bản</span><span class="badge" id="ntCount">0</span></div>
+      <div class="newday">
+        <div class="r"><button class="btn sm" id="bAddA" style="flex:1">＋ Phiếu vật tư (A)</button><button class="btn sm" id="bAddB" style="flex:1">＋ Phiếu công việc (B)</button></div>
+      </div>
+      <div class="dlist" id="ntList"></div>
+    </aside>
+    <section class="card form" id="ntForm"></section>
+    <section class="card pv">
+      <div class="h"><span>👁 Xem trước trang in</span><button id="bNtPrintOne2">In trang này</button></div>
+      <div class="pvbody" id="ntPreview"></div>
+    </section>
+  </div>
+
+  <div class="grid nk-only">
     <aside class="card days">
       <div class="h"><span>📅 Các ngày nhật ký</span><span class="badge" id="dCount">0</span></div>
       <div class="newday">
@@ -305,6 +377,14 @@ pre.code{background:#101828;color:#d0f0e6;border-radius:10px;padding:12px;font-s
         <li>Muốn ra file PDF: ở hộp in, mục "Máy in" chọn <b>Lưu dưới dạng PDF</b>.</li>
         <li><b>Xuất Excel</b>: tải file .xlsx gồm thông tin, cán bộ và nhật ký từng ngày.</li>
       </ul>
+      <h4>Hồ sơ nghiệm thu (tab 📑 bên cạnh tab Nhật ký)</h4>
+      <ul>
+        <li>Dùng chung thông tin dự án và tên người ký. Trong <b>🏢 Thông tin dự án</b>, điền thêm phần <b>"Thêm cho hồ sơ nghiệm thu"</b>: tên viết tắt CĐT, chức vụ người ký, tiền tố số biên bản, nơi nghiệm thu, hợp đồng, đơn vị thí nghiệm.</li>
+        <li>Bấm <b>＋ Phiếu vật tư (A)</b> hoặc <b>＋ Phiếu công việc (B)</b> để tạo <b>phiếu yêu cầu nghiệm thu</b>. Trong phiếu, chọn mẫu rồi bấm <b>＋ Thêm biên bản</b> (biên bản nghiệm thu, hoặc 🧪 biên bản lấy mẫu).</li>
+        <li>Mẫu đã có sẵn nội dung kiểm tra theo hồ sơ mẫu; anh chỉ sửa ngày, giờ, số liệu.</li>
+        <li>Số phiếu, số biên bản <b>tự đánh</b> theo ngày (YCNT-VLĐV-01, NT-VLĐV-01, BBLM-01, YCNT-01, NTCV-01…). Muốn số khác thì gõ vào ô số.</li>
+        <li><b>📘 In / PDF cả tập nghiệm thu</b>: bìa, bìa có chữ ký giám đốc, danh mục hồ sơ, rồi phần A và phần B. <b>🖨 In phiếu đang chọn</b>: in phiếu kèm các biên bản của nó, hoặc một biên bản.</li>
+      </ul>
       <h4>Giữ dữ liệu an toàn</h4>
       <ul>
         <li>Dữ liệu lưu trong trình duyệt của <b>máy đang dùng</b>. Máy khác không thấy.</li>
@@ -349,16 +429,136 @@ const INFO_FIELDS = [
   ['quyenSo', 'Quyển số'],
   ['khoiCong', 'Ngày khởi công', 0, 'date'],
   ['hoanThanh', 'Ngày hoàn thành dự kiến', 0, 'date'],
+  ['_h1', 'Thêm cho hồ sơ nghiệm thu', 1, 'h'],
+  ['cdtTat', 'Tên CĐT ghi ở chỗ ký (vd: P. TIỀM NĂNG GIÓ)'],
+  ['cvGsCdt', 'Chức vụ người của CĐT (vd: CB kỹ thuật)'],
+  ['cvGsTongThau', 'Chức vụ người của Tổng thầu'],
+  ['ntDaiDien', 'Người nhà thầu ký nghiệm thu (trống = người quản lý nhật ký)'],
+  ['cvQlNhatKy', 'Chức vụ người của nhà thầu (vd: Chỉ huy trưởng)'],
+  ['maHS', 'Tiền tố số biên bản (vd: TênTrụ/CĐG)'],
+  ['viTriTru', 'Vị trí trụ / cột (vd: Cột đo gió 120m - Vị trí M6)'],
+  ['viTri', 'Nơi nghiệm thu (vd: Tại công trường xây dựng cột đo gió…)', 1],
+  ['noiKy', 'Nơi lập biên bản (ghi trước ngày, vd: tên tỉnh)'],
+  ['hopDong', 'Căn cứ hợp đồng (vd: Hợp đồng số … ngày … giữa … và …)', 1, 'ta'],
+  ['dvTN', 'Đơn vị thí nghiệm (cho biên bản lấy mẫu)'],
+  ['nguoiTN', 'Người của đơn vị thí nghiệm'],
+  ['cvTN', 'Chức vụ người thí nghiệm (vd: Thí nghiệm viên)'],
 ];
 
 function blankProject(name) {
   const info = {}; INFO_FIELDS.forEach(f => info[f[0]] = '');
   info.ten = name || 'Dự án mới'; info.quyenSo = '01';
-  return {id: uid(), info, staff: [], days: []};
+  return {id: uid(), info, staff: [], days: [], nt: []};
 }
 function blankDay(date) {
   return {id: uid(), date, weather:'nang', works:[''], equips:[{name:'',qty:''}], labors:[{name:'',qty:''}], vs:'tot', atld:'tot', ykGs:'', ykNt:''};
 }
+/* ---------- Hồ sơ nghiệm thu: mẫu nội dung có sẵn (theo hồ sơ scan cột đo gió) ---------- */
+const PPK = {qs:'Quan sát', tn:'Thí nghiệm', dk:'Đính kèm', dl:'Đo lường', ks:'Khảo sát', kh:'Khác'};
+const LVK = {xd:'XD', ck:'Cơ khí', dien:'Điện'};
+const MUCDO = {bt:'Bình thường', gap:'Gấp', ratgap:'Rất gấp'};
+const S_ = list => list.map(nd => ({nhom:'', nd, pp:'', dat:true}));
+const G_ = (nhom, list) => list.map(([nd, pp]) => ({nhom, nd, pp, dat:true}));
+const VT_ = (rows) => rows.map(([ten, dv, sl]) => ({ten, dv, sl}));
+const MAU_ = (rows) => rows.map(([loai, coSo]) => ({loai, coSo, dv:'Mẫu', sl:'01', ngaySX:'', gc:''}));
+const TCVN_MONG = [
+  'TCVN 4447:2012 (công tác đất, quy phạm thi công và nghiệm thu)',
+  'TCVN 9361:2012 (công tác nền móng - thi công và nghiệm thu)',
+  'TCVN 5574:2012 (kết cấu bê tông, bê tông cốt thép - tiêu chuẩn thiết kế)',
+  'TCVN 9115:2012 (kết cấu bê tông, bê tông cốt thép lắp ghép - thi công và nghiệm thu)',
+  'TCVN 4506:2012 (nước trộn bê tông và vữa - yêu cầu kỹ thuật)',
+  'TCVN 9343:2012 (kết cấu bê tông, bê tông cốt thép - hướng dẫn bảo trì)',
+  'TCVN 9390:2012 (thép cốt bê tông - yêu cầu thiết kế thi công và nghiệm thu)',
+  'TCVN 9391:2012 (lưới thép hàn dùng trong kết cấu bê tông cốt thép - tiêu chuẩn thiết kế thi công lắp đặt và nghiệm thu)'].join('\n');
+const KT4 = [['Số lượng, kích thước', 'Dùng thước đo'], ['Hình dáng', 'Bằng mắt']];
+const COT6 = [...KT4, ['Chiều dày', 'Bằng mắt và thước đo'], ['Lớp mạ kẽm', 'Bằng mắt'], ['Lớp sơn', 'Bằng mắt'], ['Mối hàn', 'Bằng mắt']];
+const DAO4 = [['Vị trí', 'Dùng máy'], ['Cao độ', 'Bằng mắt và thước 5m'], ['Kích thước', 'Dùng thước sắt 5m đo'], ['Chống đỡ', 'Bằng mắt']];
+const LAP3 = [['Chiều dày', 'Bằng mắt và thước 5m'], ['Cao độ', 'Bằng mắt và thước 5m'], ['Kích thước', 'Dùng thước sắt 5m đo']];
+const KTTT = 'Kiểm tra trực tiếp tại công trường bằng cách quan sát bằng mắt';
+const NT_PRESETS = {
+  trong:      {sec:'B', kind:'nt', label:'Biên bản nghiệm thu trống', ten:'', lv:{xd:1}, pp:{qs:1, dl:1}, check:S_([''])},
+  trong_lm:   {sec:'A', kind:'lm', label:'Biên bản lấy mẫu trống', ten:'Lấy mẫu vật liệu', lv:{xd:1}, mau:MAU_([['', '']])},
+  vt_mong:    {sec:'A', kind:'nt', label:'Vật tư thi công phần móng', ten:'Nghiệm thu vật tư thi công phần móng', lv:{xd:1}, pp:{qs:1, tn:1, dk:1, dl:1},
+               doiTuong:'Tên vật tư nghiệm thu: Thép, xi măng PC40, đá 1x2cm, đá 2x4cm, cát vàng, nước ngọt, ván cốt pha', check:S_(['Vật tư thi công phần móng'])},
+  lm_betong:  {sec:'A', kind:'lm', label:'Lấy mẫu vật liệu cấp phối bê tông', ten:'Lấy mẫu vật liệu đầu vào cho cấp phối bê tông', lv:{xd:1},
+               mau:MAU_([['Cát vàng', ''], ['Đá dăm 1x2', ''], ['Đá dăm 2x4', ''], ['Xi măng PCB40', ''], ['Nước', ''], ['Đất đắp', 'Tại vị trí thi công móng']])},
+  lm_thep:    {sec:'A', kind:'lm', label:'Lấy mẫu thép tròn, bu lông neo', ten:'Lấy mẫu vật liệu đầu vào thép tròn cho bê tông, bu lông neo móng chính', lv:{xd:1},
+               mau:MAU_([['Thép D10', ''], ['Thép D12', ''], ['Thép D14', ''], ['Ty neo', 'D36x3000'], ['Bu lông neo móng chính', 'M22x1000']])},
+  vt_tiepdia: {sec:'A', kind:'nt', label:'Vật tư hệ thống tiếp địa', ten:'Nghiệm thu vật tư thi công hệ thống tiếp địa', lv:{xd:1},
+               bangVT:VT_([['Kim thu sét thép sơn chống rỉ dài L=4m', 'Bộ', '1'], ['Cọc tiếp địa V5 mạ kẽm, L=1.2m', 'Bộ', '40'], ['Dây nhôm AV95 thoát sét', 'm', '125'], ['Các phụ kiện khác', 'Bộ', '1']]),
+               check:[...G_('Kim thu sét', [...KT4, ['Đường kính', 'Bằng thước đo'], ['Lớp mạ kẽm', 'Bằng mắt'], ['Lớp sơn', 'Bằng mắt']]),
+                      ...G_('Cọc tiếp địa', [...KT4, ['Đường kính', 'Bằng thước đo'], ['Lớp mạ kẽm', 'Bằng mắt'], ['Tình trạng', 'Bằng mắt']]),
+                      ...G_('Dây nhôm AV95 thoát sét', [...KT4, ['Đường kính', 'Bằng thước đo'], ['Tình trạng', 'Bằng mắt']]),
+                      ...G_('Các phụ kiện khác', [...KT4, ['Tình trạng', 'Bằng mắt']])]},
+  vt_cot:     {sec:'A', kind:'nt', label:'Vật tư cột thép', ten:'Nghiệm thu vật tư thi công cột thép', lv:{xd:1},
+               doiTuong:'Tên vật tư nghiệm thu: Trụ thép ống D60x4, cáp thép 5/8" (7x3,3) và các phụ kiện',
+               bangVT:VT_([['Đoạn cột tiết diện tam giác đều a = 600x6m, thanh chính thép ống D76x4,5mm (đoạn cột 1)', 'Đốt', ''], ['Đoạn cột tiết diện tam giác đều a = 600x6m, thanh chính thép ống D60x4mm (đoạn cột 2)', 'Đốt', ''],
+                           ['Đoạn cột tiết diện tam giác đều a = 600x3m, thanh chính thép ống D60x4mm (đoạn cột 3)', 'Đốt', ''], ['Đoạn chóp dài 3m, thanh chính thép ống D49x4mm', 'Đốt', '1'],
+                           ['Cáp thép 5/8" (7x3,3)', 'Sợi', ''], ['Chông thép', 'Bộ', ''], ['Tăng đơ', 'Cái', ''], ['Bu lông M22x90', 'Bộ', ''], ['Các phụ kiện khác', 'Bộ', '1']]),
+               check:[...G_('Đoạn cột 1', COT6), ...G_('Đoạn cột 2', COT6), ...G_('Đoạn cột 3', COT6), ...G_('Đốt chóp 3m', COT6),
+                      ...G_('Cáp thép 5/8" (7x3,3)', [...KT4, ['Tình trạng', 'Bằng mắt'], ['Lớp mạ kẽm', 'Bằng mắt']]),
+                      ...G_('Tăng đơ, Bu lông M22x90', [...KT4, ['Tình trạng', 'Bằng mắt'], ['Lớp mạ kẽm', 'Bằng mắt']]),
+                      ...G_('Các phụ kiện khác', [...KT4, ['Tình trạng', 'Bằng mắt']])]},
+  tb_truoc:   {sec:'A', kind:'nt', label:'Thiết bị đo gió trước khi lắp đặt', ten:'Nghiệm thu thiết bị đo gió trước khi lắp đặt', lv:{xd:1}, pp:{qs:1, dl:1},
+               check:S_(['Số lượng thiết bị (đính kèm)', 'Chủng loại thiết bị', 'Mức độ toàn vẹn của thiết bị sau khi mở kiện hàng', 'Tem bảo hành của nhà sản xuất', 'Chứng chỉ chất lượng']),
+               phuLuc:{title:'THIẾT BỊ ĐO GIÓ VÀ CÁC PHỤ KIỆN', rows:[{nd:'Data Logger', dv:'Cái', sl:'1', gc:''}, {nd:'Tủ đựng thiết bị', dv:'Cái', sl:'1', gc:''}, {nd:'Cảm biến đo vận tốc gió', dv:'Cái', sl:'', gc:''}, {nd:'Cảm biến đo hướng gió', dv:'Cái', sl:'', gc:''}, {nd:'Cảm biến nhiệt độ / độ ẩm', dv:'Cái', sl:'', gc:''}, {nd:'Cảm biến đo áp suất', dv:'Cái', sl:'', gc:''}, {nd:'Hệ thống đèn báo không', dv:'Cái', sl:'', gc:''}]}},
+  dao_mong:   {sec:'B', kind:'nt', label:'Đào hố móng', ten:'Nghiệm thu công tác đào hố móng', lv:{xd:1}, pp:{qs:1, dl:1},
+               check:S_(['Kiểm tra cao độ đáy hố móng', 'Kích thước hình học hố móng', 'Tọa độ tim hố móng', 'Mái taluy đào, đắp hố móng'])},
+  dam_k90:    {sec:'B', kind:'nt', label:'Đầm nén hố móng K90', ten:'Nghiệm thu công tác đầm nén hố móng K90', lv:{xd:1}, pp:{qs:1, tn:1, dk:1, dl:1},
+               check:S_(['Độ chặt của đáy móng sau khi đầm', 'Cao độ của đáy móng sau đầm', 'Độ bằng phẳng của đáy hố móng', 'Thiết bị sử dụng thi công đầm nền'])},
+  mong_chinh: {sec:'B', kind:'nt', label:'Xây dựng móng chính', ten:'Xây dựng móng chính', lv:{xd:1}, tcvn:TCVN_MONG,
+               doiTuong:'Tên công việc:\n+ Đào đất hố móng\n+ Lắp đặt móng chính\n+ Lấp đất hố móng',
+               check:[...G_('Đào đất hố móng chính', DAO4),
+                      ...G_('Cấu kiện móng chính', [['Chủng loại', 'Bằng mắt'], ['Vị trí, hình dáng', 'Bằng mắt'], ['Số lượng, kích thước', KTTT], ['Mối hàn', 'Bằng mắt'], ['Mạ kẽm', KTTT], ['Nhãn mác', 'Bằng mắt'], ['Chứng chỉ xuất xưởng (CO, CQ)', 'Bằng mắt']]),
+                      ...G_('Lắp ghép cấu kiện móng chính', [['Chủng loại', 'Bằng kết quả thí nghiệm'], ['Vị trí, hình dáng', 'Bằng mắt'], ['Số lượng, kích thước', KTTT], ['Vị trí lắp đặt theo bản vẽ thiết kế', KTTT], ['Liên kết bu lông', 'Bằng mắt'], ['Độ phẳng, độ nghiêng', 'Bằng mắt và thước 5m'], ['Chống rỉ và bảo vệ', 'Bằng mắt']]),
+                      ...G_('Lấp đất hố móng chính', LAP3)]},
+  mong_neo:   {sec:'B', kind:'nt', label:'Xây dựng móng neo', ten:'Xây dựng móng neo', lv:{xd:1}, tcvn:TCVN_MONG,
+               doiTuong:'Tên công việc:\n+ Gia công cốt thép móng neo\n+ Gia công ván khuôn móng neo\n+ Đổ bê tông móng neo\n+ Đào đất hố móng neo\n+ Lắp đặt thả móng neo\n+ Lấp đất hố móng neo',
+               check:[...G_('Cốt thép tấm đan móng neo', [['Cường độ', 'Bằng kết quả thí nghiệm'], ['Vị trí, hình dáng', 'Bằng mắt'], ['Số lượng, kích thước', KTTT], ['Neo', 'Bằng mắt'], ['Nối buộc', 'Bằng mắt'], ['Lớp bảo vệ', 'Dùng thước sắt 5m'], ['Độ sạch', 'Bằng mắt']]),
+                      ...G_('Ván khuôn tấm đan móng neo', [['Kích thước', 'Dùng thước sắt 5m'], ['Cao độ', 'Dùng máy'], ['Vị trí', 'Dùng máy'], ['Độ lệch thẳng đứng', 'Dùng máy'], ['Chống đỡ', 'Bằng mắt'], ['Độ nhẵn, độ kín', 'Bằng mắt'], ['Độ sạch, độ ẩm', 'Bằng mắt'], ['Chừa lỗ', 'Bằng mắt'], ['Chỗ có cao độ khác', 'Bằng mắt']]),
+                      ...G_('Đổ bê tông tấm đan móng neo', [['Vị trí cấu kiện', 'Dùng máy'], ['Tiết diện', 'Bằng mắt và thước 5m'], ['Độ thẳng đứng', 'Dùng phễu dong đo'], ['Độ đặc chắc', 'Bằng mắt'], ['Tình trạng bề mặt', 'Bằng mắt'], ['Cường độ thí nghiệm bê tông', 'Bằng kết quả thí nghiệm']]),
+                      ...G_('Đào đất hố móng neo', DAO4),
+                      ...G_('Lắp đặt thả tấm đan móng neo', [['Vị trí', 'Dùng máy'], ['Cao độ', 'Bằng mắt và thước 5m'], ['Số lượng, kích thước', KTTT], ['Độ lệch hướng neo', 'Dùng máy']]),
+                      ...G_('Lấp đất hố móng neo', LAP3)]},
+  lap_cot:    {sec:'B', kind:'nt', label:'Lắp dựng cột thép', ten:'Lắp dựng cột thép', lv:{xd:1}, pp:{qs:1, dl:1},
+               check:S_(['Độ thẳng đứng của thân cột', 'Lực căng của dây co, khóa cáp', 'Lực siết bulong các cấu kiện', 'Bôi mỡ chống gỉ các cấu kiện'])},
+  cang_cap:   {sec:'B', kind:'nt', label:'Căng cáp néo', ten:'Nghiệm thu công tác căng cáp néo', lv:{ck:1}, pp:{qs:1, dl:1},
+               check:S_(['Căng kéo cáp bằng tăng đơ, lực căng > 8 tấn'])},
+  tiep_dia:   {sec:'B', kind:'nt', label:'Lắp đặt tiếp địa', ten:'Lắp đặt tiếp địa', lv:{xd:1, ck:1, dien:1}, pp:{qs:1, dl:1},
+               check:S_(['Chủng loại, thiết bị tiếp địa (kích thước, chủng loại, xuất xứ)', 'Độ sạch cọc tiếp địa, kim thu sét, cáp tiếp địa', 'Liên kết giữa cáp tiếp địa với kim thu sét, cọc tiếp địa', 'Khoảng cách giữa các cọc tiếp địa so với thiết kế', 'Công tác kéo rải, định vị cáp tiếp địa, thép lưới tiếp địa',
+                         'Giá trị điện trở suất của lưới sau thi công:\n- Thiết bị đo: …\n- Giá trị điện trở trung bình của lưới đo được: … Ωhm\n- Giá trị điện trở của lưới cho phép: < 10 Ωhm'])},
+  lap_tb:     {sec:'B', kind:'nt', label:'Lắp đặt thiết bị đo gió', ten:'Nghiệm thu lắp đặt thiết bị đo gió', lv:{ck:1, dien:1}, pp:{qs:1, dl:1},
+               check:S_(['Chủng loại thiết bị (số lượng, xuất xứ, nhãn mác)', 'Hướng, độ cao lắp đặt cảm biến và các thiết bị khác', 'Tín hiệu kết nối từ các cảm biến tới thiết bị thu ghi dữ liệu', 'Thiết lập cấu hình thiết bị và chạy thử']),
+               phuLuc:{title:'LẮP ĐẶT THIẾT BỊ ĐO GIÓ', rows:[{nd:'Cảm biến đo tốc độ gió 1', dv:'Cái', sl:'1', gc:'Kênh …, số seri …, hướng …, cao độ …'}, {nd:'Cảm biến đo hướng gió 1', dv:'Cái', sl:'1', gc:''}, {nd:'Cảm biến nhiệt độ / độ ẩm', dv:'Cái', sl:'1', gc:''}, {nd:'Cảm biến đo áp suất', dv:'Cái', sl:'1', gc:''}, {nd:'Data Logger', dv:'Cái', sl:'1', gc:''}]}},
+};
+const clone = o => JSON.parse(JSON.stringify(o));
+function ntItem(key, ngay, gio) {
+  const pr = clone(NT_PRESETS[key] || NT_PRESETS.trong);
+  const it = {id: uid(), kind: pr.kind, preset: key, so:'', ten: pr.ten, ngay: ngay || todayISO(), gio: gio || '08h00', gioKT:'',
+    lv: pr.lv || {xd:1}, pp: pr.pp || {}, doiTuong: pr.doiTuong || '', bangVT: pr.bangVT || [], tcvn: pr.tcvn || '',
+    check: pr.check || [], mau: pr.mau || [], ykKhac:'Không',
+    ketLuan: pr.kind === 'lm'
+      ? 'Yêu cầu nhà thầu bảo dưỡng theo quy định, khi thí nghiệm phải có sự kiểm tra chứng kiến của đại diện Chủ đầu tư;\nCác bên tham gia cùng nhau kiểm tra và thống nhất ký tên.'
+      : 'Chấp thuận nghiệm thu, đồng ý cho phép triển khai các công việc tiếp theo;\nCác bên tham gia cùng nhau kiểm tra và thống nhất ký tên.',
+    phuLuc: pr.phuLuc ? {...pr.phuLuc, on: true} : {title:'', rows:[], on:false}};
+  return it;
+}
+function ntGroup(sec, ngay, muc) { return {id: uid(), sec, so:'', ngay: ngay || todayISO(), muc: muc || '', mucDo:'bt', items: []}; }
+function sampleNT() {
+  const mk = (sec, ngay, muc, list) => { const g = ntGroup(sec, ngay, muc); g.items = list.map(([k, d, h]) => ntItem(k, d, h)); return g; };
+  return [
+    mk('A', '2026-05-14', 'Lấy mẫu vật liệu đầu vào phần móng', [['vt_mong', '2026-05-15', '08h00'], ['lm_betong', '2026-05-15', '08h00'], ['lm_thep', '2026-05-15', '13h30']]),
+    mk('A', '2026-05-31', 'Nghiệm thu vật tư thi công hệ thống tiếp địa', [['vt_tiepdia', '2026-06-01', '09h30']]),
+    mk('B', '2026-06-01', 'Nghiệm thu thi công đào hố móng chính, móng neo', [['dao_mong', '2026-06-02', '08h30'], ['dam_k90', '2026-06-02', '09h30']]),
+    mk('B', '2026-06-02', 'Nghiệm thu công việc xây dựng móng chính', [['mong_chinh', '2026-06-03', '16h00']]),
+    mk('B', '2026-06-03', 'Nghiệm thu công việc xây dựng móng neo', [['mong_neo', '2026-06-03', '17h00']]),
+    mk('A', '2026-06-17', 'Nghiệm thu vật tư thi công cột thép', [['vt_cot', '2026-06-18', '08h30']]),
+    mk('B', '2026-06-21', 'Nghiệm thu cột thép sau khi lắp dựng, căng cáp néo', [['lap_cot', '2026-06-22', '08h00'], ['cang_cap', '2026-06-22', '09h00']]),
+    mk('A', '2026-06-21', 'Nghiệm thu thiết bị đo gió trước khi lắp đặt', [['tb_truoc', '2026-06-22', '10h00']]),
+    mk('B', '2026-06-22', 'Nghiệm thu lắp đặt tiếp địa, thiết bị đo gió', [['tiep_dia', '2026-06-22', '13h30'], ['lap_tb', '2026-06-22', '15h30']]),
+  ];
+}
+
 const SAMPLE_NAME = '';   // để trống, người dùng tự điền tên dự án
 const OLD_SAMPLE = 'Nhà máy điện gió Trường Sơn 3';
 function sampleData() {
@@ -370,8 +570,11 @@ function sampleData() {
     cdt:'P.TIỀM NĂNG GIÓ', gsCdt:'Nguyễn Văn Thế',
     tongThau:'CÔNG TY TNHH XÂY DỰNG VÀ THƯƠNG MẠI PHÚ XUÂN', gsTongThau:'Nguyễn Văn Minh',
     dvtc:'', qlNhatKy:'Nguyễn Văn Tuấn', giamDoc:'VŨ TRUNG HIẾU',
-    quyenSo:'01', khoiCong:'2026-05-14'
+    quyenSo:'01', khoiCong:'2026-05-14',
+    cdtTat:'P. TIỀM NĂNG GIÓ', cvGsCdt:'CB kỹ thuật', cvGsTongThau:'CB kỹ thuật', cvQlNhatKy:'Chỉ huy trưởng',
+    maHS:'CĐG', viTriTru:'Cột đo gió 120m', viTri:'Tại công trường xây dựng cột đo gió 120m', cvTN:'Thí nghiệm viên'
   });
+  p.nt = sampleNT();
   p.staff = [
     ['Nguyễn Văn Tuấn', 'Chỉ huy trưởng', 'Quản lý chung công trường'],
     ['Nguyễn Đình Cung', 'Cán bộ kỹ thuật', 'Triển khai bản vẽ, giám sát kỹ thuật thi công'],
@@ -409,6 +612,7 @@ S.sheet = S.sheet || {url:'', key:''};
 // Bản mẫu trước còn tên nhà thầu và địa điểm: xóa đi
 // Bản mẫu trước: bỏ tên dự án Trường Sơn 3, tên ĐVTC và địa điểm
 S.projects.forEach(p => {
+  if (!Array.isArray(p.nt)) p.nt = [];
   const i = p.info; let ch = false;
   if (i.ten === OLD_SAMPLE || i.ten === OLD_SAMPLE + ' (mẫu)') { i.ten = SAMPLE_NAME; ch = true; }
   if (i.ten === SAMPLE_NAME && i.dvtc === 'CÔNG TY TNHH AMV VIỆT NAM') { i.dvtc = i.diaDiem = ''; ch = true; }
@@ -437,6 +641,7 @@ function renderAll() {
   if (!p.days.find(d => d.id === curDay)) curDay = p.days.length ? p.days[p.days.length - 1].id : null;
   $('#projSel').innerHTML = S.projects.map(x => `<option value="${x.id}" ${x.id === p.id ? 'selected' : ''}>${esc(x.info.hangMuc ? x.info.hangMuc + ' – ' : '')}${esc(x.info.ten || '(Chưa đặt tên dự án)')}</option>`).join('');
   renderHead(); renderList(); renderForm(); renderPreview();
+  if (typeof renderNt === 'function') renderNt();
   $('#mode').className = S.sheet.url ? 'on' : '';
   $('#mode').innerHTML = '<i></i>' + (S.sheet.url ? 'Đã kết nối Google Sheet' : 'Lưu trên máy này (chưa kết nối Google Sheet)');
 }
@@ -659,7 +864,7 @@ $('#bNewProj').onclick = () => {
 };
 function openInfo() {
   const i = P().info;
-  $('#infoFields').innerHTML = INFO_FIELDS.map(([k, l, full, t]) => `<div class="${full ? 'full' : ''}"><label class="lbl">${l}</label>${
+  $('#infoFields').innerHTML = INFO_FIELDS.map(([k, l, full, t]) => t === 'h' ? `<div class="full st2" style="margin:10px 0 0">${l}</div>` : `<div class="${full ? 'full' : ''}"><label class="lbl">${l}</label>${
     t === 'ta' ? `<textarea class="in" data-info="${k}">${esc(i[k])}</textarea>` : `<input class="in" data-info="${k}" type="${t || 'text'}" value="${esc(i[k])}">`}</div>`).join('');
   renderStaff(); show('#mInfo');
 }
@@ -738,7 +943,7 @@ $('#bExcel').onclick = async () => {
     if (!window.XLSX) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
     const p = P(), i = p.info; sortDays(p);
     const wb = XLSX.utils.book_new();
-    const info = [['THÔNG TIN DỰ ÁN', ''], ...INFO_FIELDS.map(([k, l, , t]) => [l, t === 'date' && i[k] ? vnDate(i[k]) : i[k]])];
+    const info = [['THÔNG TIN DỰ ÁN', ''], ...INFO_FIELDS.filter(f => f[3] !== 'h').map(([k, l, , t]) => [l, t === 'date' && i[k] ? vnDate(i[k]) : i[k]])];
     const ws1 = XLSX.utils.aoa_to_sheet(info); ws1['!cols'] = [{wch:36}, {wch:80}];
     XLSX.utils.book_append_sheet(wb, ws1, 'Thong tin');
     const ws2 = XLSX.utils.aoa_to_sheet([['STT', 'Họ và tên', 'Chức danh', 'Nhiệm vụ'], ...p.staff.map((s, k) => [k + 1, s.ten, s.chucDanh, s.nhiemVu])]);
@@ -834,6 +1039,293 @@ $('#bPull').onclick = async () => {
     curDay = null; save(true); renderAll(); toast('✅ Đã kéo dữ liệu từ Sheet.');
   } catch (e) { toast('⚠ Không kéo được: ' + e.message, 5000); }
 };
+
+/* =========================================================
+   HỒ SƠ NGHIỆM THU
+   ========================================================= */
+let ntSel = {g: null, i: null};
+const up = s => String(s || '').toLocaleUpperCase('vi');
+const lcFirst = s => s ? s.charAt(0).toLocaleLowerCase('vi') + s.slice(1) : '';
+const pad2 = n => String(n).padStart(2, '0');
+const dmy = iso => { if (!iso) return 'ngày … tháng … năm ……'; const [y, m, d] = iso.split('-'); return `ngày ${+d} tháng ${+m} năm ${y}`; };
+const plusHour = g => { const m = String(g || '').match(/^(\d{1,2})h(\d{2})?$/i); return m ? `${pad2((+m[1] + 1) % 24)}h${m[2] || '00'}` : ''; };
+const splitLines = t => String(t || '').split('\n').map(s => s.trim()).filter(Boolean);
+const hangMucNT = i => i.goiThau || i.hangMuc || '';
+const itemKey = it => it.ngay + ' ' + (String(it.gio || '').padStart(5, '0'));
+function ntSorted(p) {
+  const gs = [...p.nt].sort((a, b) => a.sec.localeCompare(b.sec) || a.ngay.localeCompare(b.ngay));
+  gs.forEach(g => g.items.sort((a, b) => itemKey(a).localeCompare(itemKey(b))));
+  return gs;
+}
+// Tự đánh số: A → YCNT-VLĐV-xx, NT-VLĐV-xx; B → YCNT-xx, NTCV-xx; lấy mẫu → BBLM-xx
+function ntNumbers(p) {
+  const pre = p.info.maHS ? p.info.maHS.replace(/\/+$/, '') + '/' : '';
+  const num = new Map(); let a = 0, b = 0, va = 0, cv = 0, lm = 0;
+  ntSorted(p).forEach(g => {
+    num.set(g.id, g.so || (g.sec === 'A' ? `${pre}YCNT-VLĐV-${pad2(++a)}` : `${pre}YCNT-${pad2(++b)}`));
+    g.items.forEach(it => num.set(it.id, it.so || (it.kind === 'lm' ? `${pre}BBLM-${pad2(++lm)}` : g.sec === 'A' ? `${pre}NT-VLĐV-${pad2(++va)}` : `${pre}NTCV-${pad2(++cv)}`)));
+  });
+  return num;
+}
+function parties(i) {
+  const L = [{role:'ĐẠI DIỆN CĐT', org: i.cdt, short: i.cdtTat || i.cdt || 'CHỦ ĐẦU TƯ', name: i.gsCdt, cv: i.cvGsCdt, cd: 'Đại diện ' + (i.cdtTat || 'CĐT')}];
+  if (i.tongThau || i.gsTongThau) L.push({role:'TỔNG THẦU', org: i.tongThau, short:'TỔNG THẦU', name: i.gsTongThau, cv: i.cvGsTongThau, cd:'Đại diện Tổng thầu'});
+  L.push({role:'NHÀ THẦU THI CÔNG', org: i.dvtc, short:'NHÀ THẦU THI CÔNG', name: i.ntDaiDien || i.qlNhatKy, cv: i.cvQlNhatKy, cd:'Đại diện Nhà thầu'});
+  return L;
+}
+const head3 = i => { const L = parties(i); return `<table class="t hd"><tr>${L.map(x => `<td>${x.role}</td>`).join('')}</tr><tr>${L.map(x => `<td style="height:3.2em"><b>${esc(up(x.org))}</b></td>`).join('')}</tr></table>`; };
+const sigRow = L => `<div class="sig" style="grid-template-columns:repeat(${L.length},1fr)">${L.map(x => `<div><div style="min-height:2.6em">${x.t}</div><div class="n" style="margin-top:60px">${esc(x.name)}</div></div>`).join('')}</div>`;
+const quocHieu2 = `<div class="qh2">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM<span>Độc lập - Tự do - Hạnh phúc</span></div>`;
+
+function ycntPage(p, g, num) {
+  const i = p.info, L = parties(i);
+  const rows = g.items.map((it, k) => `<tr><td class="c">${k + 1}</td><td class="c">${esc(it.gio)}</td><td class="c">${it.ngay ? vnDate(it.ngay) : ''}</td><td>${esc(it.ten)}</td>${Object.keys(LVK).map(l => `<td class="c">${box(it.lv && it.lv[l])}</td>`).join('')}</tr>`);
+  while (rows.length < 4) rows.push(`<tr><td style="height:2.2em"></td><td></td><td></td><td></td>${Object.keys(LVK).map(() => `<td class="c">${box(false)}</td>`).join('')}</tr>`);
+  return `<div class="page nt">${head3(i)}
+    <table class="t"><tr><th colspan="4" class="ttl">PHIẾU YÊU CẦU NGHIỆM THU</th></tr>
+      <tr><td class="k">Ngày:</td><td>${g.ngay ? vnDate(g.ngay) : ''}</td><td class="k">Số phiếu:</td><td>${esc(num.get(g.id))}</td></tr>
+      <tr><td class="k">Dự án:</td><td colspan="3">${esc(up(i.ten))}</td></tr>
+      <tr><td class="k">Hạng mục:</td><td colspan="3">${esc(hangMucNT(i))}</td></tr>
+      <tr><td class="k">Mục:</td><td colspan="3">${esc(g.muc)}</td></tr>
+      <tr><td class="k">Vị trí:</td><td colspan="3">${esc(i.viTri)}</td></tr>
+      <tr><td colspan="4" class="c">Căn cứ kết quả nghiệm thu nội bộ của nhà thầu</td></tr></table>
+    <table class="t"><tr><th rowspan="2" style="width:7%">STT</th><th colspan="2">Đề nghị nghiệm thu</th><th rowspan="2">Nội dung và vị trí nghiệm thu</th><th colspan="3">Lĩnh vực nghiệm thu</th></tr>
+      <tr><th style="width:9%">Giờ</th><th style="width:13%">Ngày</th><th style="width:8%">XD</th><th style="width:8%">Cơ khí</th><th style="width:8%">Điện</th></tr>${rows.join('')}</table>
+    <table class="t"><tr><td style="width:46%"><b>Mức độ yêu cầu:</b>${Object.entries(MUCDO).map(([k, v]) => `<div style="padding-left:40%">${box(g.mucDo === k)} ${v}</div>`).join('')}</td>
+      <td>- Lưu ý: Phiếu yêu cầu nghiệm thu được gửi trước 17h chiều ngày hôm trước.</td></tr></table>
+    <table class="t"><tr><td style="width:13%"></td>${L.map(x => `<th>${x.role === 'ĐẠI DIỆN CĐT' ? 'ĐẠI DIỆN CĐT' : esc(up(x.org || x.role))}</th>`).join('')}</tr>
+      <tr><td>Chức danh</td>${L.map(x => `<td class="c"><b>${esc(x.cd)}</b></td>`).join('')}</tr>
+      <tr><td style="height:95px;vertical-align:middle">Chữ ký</td>${L.map(() => '<td></td>').join('')}</tr>
+      <tr><td>Họ và tên</td>${L.map(x => `<td class="c"><b>${esc(x.name)}</b></td>`).join('')}</tr></table></div>`;
+}
+
+function checkTable(it) {
+  const rows = it.check.filter(r => r.nd || r.nhom);
+  const grouped = rows.some(r => r.nhom || r.pp);
+  if (grouped) {
+    const body = rows.map((r, k) => {
+      let first = '';
+      if (r.nhom && (k === 0 || rows[k - 1].nhom !== r.nhom)) {
+        let n = 1; while (rows[k + n] && rows[k + n].nhom === r.nhom) n++;
+        first = `<td rowspan="${n}" class="c" style="vertical-align:middle;width:22%">${esc(r.nhom)}</td>`;
+      }
+      const nd = r.nhom ? `<td class="c">${esc(r.nd)}</td>` : `<td colspan="2">${esc(r.nd)}</td>`;
+      return `<tr>${first}${nd}<td class="c">${esc(r.pp)}</td><td class="c">${box(r.dat)}</td><td class="c">${box(!r.dat)}</td></tr>`;
+    }).join('');
+    return `<table class="t"><tr><th colspan="2" rowspan="2">Nội dung kiểm tra</th><th rowspan="2" style="width:28%">Phương pháp kiểm tra</th><th colspan="2">Kết quả kiểm tra</th></tr>
+      <tr><th style="width:9%">Đạt</th><th style="width:9%">K.đạt</th></tr>${body}</table>`;
+  }
+  return `<table class="t"><tr><th colspan="2">Phương pháp kiểm tra:<div class="ppg">${Object.entries(PPK).map(([k, v]) => `<span>${v}: ${box(it.pp && it.pp[k])}</span>`).join('')}</div></th><th colspan="2" style="width:22%">Đánh giá</th></tr>
+    <tr><th style="width:8%">STT</th><th>Nội dung nghiệm thu</th><th>Đạt</th><th>K.đạt</th></tr>
+    ${rows.map((r, k) => `<tr><td class="c">${k + 1}</td><td>${esc(r.nd).replace(/\n/g, '<br>')}</td><td class="c">${box(r.dat)}</td><td class="c">${box(!r.dat)}</td></tr>`).join('')}</table>`;
+}
+
+function bbPage(p, g, it, num) {
+  const i = p.info, L = parties(i), lm = it.kind === 'lm';
+  const thamGia = L.map((x, k) => `<div class="hi">2.${k + 1}. Đại diện ${x.role === 'ĐẠI DIỆN CĐT' ? 'CĐT' : x.role === 'TỔNG THẦU' ? 'Tổng thầu' : 'Nhà thầu'}: ${esc(x.org || x.short)}</div>
+    <div class="row2"><span>- Ông/Bà: ${esc(x.name)}</span><span>Chức vụ: ${esc(x.cv)}</span></div>`).join('')
+    + (lm ? `<div class="hi">2.${L.length + 1}. Đại diện Đơn vị thí nghiệm: ${esc(i.dvTN)}</div><div class="row2"><span>- Ông/Bà: ${esc(i.nguoiTN)}</span><span>Chức vụ: ${esc(i.cvTN)}</span></div>` : '');
+  const gioKT = it.gioKT || plusHour(it.gio);
+  const canCu = [i.hopDong, 'Quy trình nghiệm thu đã được thống nhất giữa Chủ đầu tư và các Nhà thầu có liên quan;',
+    'Hồ sơ thiết kế bản vẽ thi công và những thay đổi thiết kế đã được Chủ đầu tư chấp thuận liên quan đến đối tượng nghiệm thu;',
+    'Các tiêu chuẩn thi công và nghiệm thu áp dụng, chỉ dẫn kỹ thuật có liên quan;'].filter(Boolean).map(s => `<p class="in">- ${esc(s)}</p>`).join('')
+    + splitLines(it.tcvn).map(s => `<p class="in" style="padding-left:44px">+ ${esc(s)}</p>`).join('')
+    + ['Phiếu yêu cầu nghiệm thu;', 'Nhật ký thi công xây dựng công trình;', 'Các kết quả quan trắc, đo đạc, thí nghiệm có liên quan đến đối tượng nghiệm thu;', 'Các văn bản khác có liên quan đến đối tượng nghiệm thu.'].map(s => `<p class="in">- ${s}</p>`).join('');
+  const bangVT = it.bangVT.filter(r => r.ten).length ? `<p class="in">Bảng thống kê vật tư trước khi đưa vào sử dụng cho công trình:</p>
+    <table class="t" style="margin-bottom:4px"><tr><th style="width:8%">Số TT</th><th>Loại vật liệu, quy cách</th><th style="width:12%">Đơn vị</th><th style="width:14%">Số lượng</th></tr>
+    ${it.bangVT.filter(r => r.ten).map((r, k) => `<tr><td class="c">${k + 1}</td><td>${esc(r.ten)}</td><td class="c">${esc(r.dv)}</td><td class="c">${esc(r.sl)}</td></tr>`).join('')}</table>` : '';
+  const mauTbl = `<table class="t"><tr><th style="width:7%">STT</th><th>Loại vật liệu</th><th>Tên cơ sở và địa chỉ NSX, NK</th><th style="width:10%">Đơn vị tính</th><th style="width:10%">Lượng mẫu</th><th style="width:14%">Ngày sản xuất, số lô (nếu có)</th><th style="width:9%">Ghi chú</th></tr>
+    ${it.mau.filter(r => r.loai).map((r, k) => `<tr><td class="c">${k + 1}</td><td>${esc(r.loai)}</td><td>${esc(r.coSo)}</td><td class="c">${esc(r.dv)}</td><td class="c">${esc(r.sl)}</td><td>${esc(r.ngaySX)}</td><td>${esc(r.gc)}</td></tr>`).join('')}</table>`;
+  const sigs = L.map(x => ({t: 'ĐD. ' + esc(up(x.short)), name: x.name}));
+  if (lm) sigs.splice(L.length - 1, 0, {t:'ĐD. ĐƠN VỊ THÍ NGHIỆM', name: i.nguoiTN});
+  let html = `<div class="page nt">${quocHieu2}
+    <div class="noi">${esc(i.noiKy ? i.noiKy + ', ' : '')}${dmy(it.ngay)}</div>
+    <div class="soBB">BIÊN BẢN SỐ: ${esc(num.get(it.id))}</div>
+    <h2>${lm ? 'LẤY MẪU KIỂM TRA VẬT LIỆU' : 'NGHIỆM THU CÔNG VIỆC XÂY DỰNG'}</h2>
+    <div class="nh">1. Đối tượng ${lm ? 'lấy mẫu' : 'nghiệm thu'}:</div>
+    <p class="in">Dự án: ${esc(i.ten)}</p><p class="in">Hạng mục: ${esc(hangMucNT(i))}</p>
+    <p class="in">Mục: ${esc(it.ten)}</p><p class="in">Địa điểm xây dựng: ${esc(i.diaDiem)}${i.viTriTru ? ' (' + esc(i.viTriTru) + ')' : ''}</p>
+    ${splitLines(it.doiTuong).map(s => `<p class="in">${esc(s)}</p>`).join('')}${lm ? '' : bangVT}
+    <div class="nh">2. Thành phần trực tiếp tham gia nghiệm thu:</div>${thamGia}
+    <div class="nh">3. Thời gian ${lm ? 'lấy mẫu' : 'nghiệm thu'}:</div>
+    <div class="row2" style="grid-template-columns:90px 1fr"><span>- Bắt đầu:</span><span>${esc(it.gio)}, ${dmy(it.ngay)}</span><span>- Kết thúc:</span><span>${esc(gioKT)}, ${dmy(it.ngay)}</span><span>- Tại:</span><span>${esc(i.viTri)}${i.viTriTru ? ' (' + esc(i.viTriTru) + ')' : ''}</span></div>
+    ${lm ? `<div class="nh">4. Nội dung lấy mẫu:</div>${mauTbl}` : `<div class="nh">4. Nội dung kiểm tra:</div><div class="hi">4.1. Về tài liệu căn cứ nghiệm thu:</div>${canCu}
+      <div class="hi">4.2. Nội dung nghiệm thu:</div>${checkTable(it)}
+      <div class="hi" style="margin-top:6px">4.3. Các ý kiến khác (nếu có): <span style="font-weight:normal">${esc(it.ykKhac)}</span></div>`}
+    <div class="nh">5. Kết luận và kiến nghị:</div>${splitLines(it.ketLuan).map(s => `<p class="in">- ${esc(s)}</p>`).join('')}
+    ${sigRow(sigs)}</div>`;
+  if (it.phuLuc && it.phuLuc.on && it.phuLuc.rows.some(r => r.nd)) {
+    html += `<div class="page nt"><h2 style="margin-bottom:0">PHỤ LỤC ${esc(up(it.phuLuc.title))}</h2>
+      <p style="text-align:center">Kèm theo BB số ${esc(num.get(it.id))}, ${dmy(it.ngay)}</p>
+      <table class="t"><tr><th rowspan="2" style="width:7%">TT</th><th rowspan="2">Nội dung</th><th rowspan="2" style="width:10%">Đơn vị</th><th rowspan="2" style="width:10%">Số lượng</th><th colspan="2">Check list</th><th rowspan="2" style="width:20%">Ghi chú</th></tr>
+      <tr><th style="width:7%">Đạt</th><th style="width:8%">Không đạt</th></tr>
+      ${it.phuLuc.rows.filter(r => r.nd).map((r, k) => `<tr><td class="c">${k + 1}</td><td>${esc(r.nd)}</td><td class="c">${esc(r.dv)}</td><td class="c">${esc(r.sl)}</td><td class="c">✓</td><td></td><td>${esc(r.gc)}</td></tr>`).join('')}</table>
+      ${sigRow(L.map(x => ({t: 'ĐD. ' + esc(up(x.short)), name: x.name})))}</div>`;
+  }
+  return html;
+}
+
+function danhMucPage(p, num) {
+  const i = p.info, gs = ntSorted(p);
+  const sec = (s, title) => {
+    const list = gs.filter(g => g.sec === s); if (!list.length) return '';
+    return `<tr><td class="c"><b>${s}</b></td><td colspan="3"><b>${title}</b></td></tr>` + list.map((g, k) =>
+      `<tr><td class="c"><b>${k + 1}</b></td><td><b>Phiếu yêu cầu ${esc(lcFirst(g.muc))}</b></td><td class="c"><b>${esc(num.get(g.id))}</b></td><td class="c"><b>${g.ngay ? vnDate(g.ngay) : ''}</b></td></tr>`
+      + g.items.map(it => `<tr><td class="c">-</td><td>${it.kind === 'lm' ? 'Biên bản ' + esc(lcFirst(it.ten)) : esc(it.ten)}</td><td class="c">${esc(num.get(it.id))}</td><td class="c">${it.ngay ? vnDate(it.ngay) : ''}</td></tr>`).join('')).join('');
+  };
+  return `<div class="page nt">${head3(i)}
+    <h2 style="margin:10px 0 4px">DANH MỤC HỒ SƠ NGHIỆM THU</h2>
+    <p><b>Dự án:</b> ${esc(up(i.ten))}</p><p><b>Hạng mục:</b> ${esc(hangMucNT(i))}</p>${i.viTriTru ? `<p><b>Mục:</b> ${esc(i.viTriTru)}</p>` : ''}
+    <table class="t" style="margin-top:6px"><tr><th style="width:7%">STT</th><th>Nội dung nghiệm thu</th><th style="width:30%">Số biên bản</th><th style="width:14%">Ngày nghiệm thu</th></tr>
+    ${sec('A', 'HỒ SƠ NGHIỆM THU VẬT TƯ, THIẾT BỊ NHẬP VÀO CÔNG TRÌNH')}${sec('B', 'HỒ SƠ NGHIỆM THU CÔNG VIỆC XÂY DỰNG')}</table></div>`;
+}
+function ntCover(p, signed) {
+  const i = p.info, years = p.nt.flatMap(g => [g.ngay, ...g.items.map(x => x.ngay)]).filter(Boolean).sort();
+  const year = years.length ? years[years.length - 1].slice(0, 4) : new Date().getFullYear();
+  return `<div class="page nt ntcover">${quocHieu2.replace('<span>', '<br>').replace('</span>', '')}
+    <div><h1>TẬP 1: HỒ SƠ NGHIỆM THU</h1><div class="sub">(CÁC BIÊN BẢN NGHIỆM THU CÔNG VIỆC)</div></div>
+    <div class="kv2"><p><b>DỰ ÁN:</b> ${esc(i.ten)}</p><p><b>HẠNG MỤC:</b> ${esc(hangMucNT(i))}</p>
+      <p><b>ĐỊA ĐIỂM XÂY DỰNG:</b> ${esc(i.diaDiem)}${i.viTriTru ? ' – ' + esc(i.viTriTru) : ''}</p></div>
+    ${signed ? `<div class="sig" style="grid-template-columns:1fr 1fr"><div></div><div>NHÀ THẦU THI CÔNG<i>${esc(up(i.dvtc))}</i><div style="margin-top:8px">GIÁM ĐỐC</div><div class="n" style="margin-top:60px">${esc(i.giamDoc)}</div></div></div>` : '<div></div>'}
+    <div style="text-align:center;font-weight:bold">${esc(up(i.noiKy || '…………'))}, THÁNG … NĂM ${year}</div></div>`;
+}
+const divider = t => `<div class="page divider">${t}</div>`;
+
+/* ---------- Giao diện ---------- */
+function setTab(t) {
+  document.body.classList.toggle('tab-nt', t === 'nt');
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  try { localStorage.setItem('nktc:tab', t); } catch (e) {}
+}
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+try { setTab(localStorage.getItem('nktc:tab') || 'nk'); } catch (e) { setTab('nk'); }
+
+const NG = () => P().nt.find(g => g.id === ntSel.g);
+const NI = () => { const g = NG(); return g && g.items.find(x => x.id === ntSel.i); };
+function renderNt() {
+  const p = P(); if (!Array.isArray(p.nt)) p.nt = [];
+  if (!NG()) { const gs = ntSorted(p); ntSel = {g: gs.length ? gs[0].id : null, i: null}; }
+  if (ntSel.i && !NI()) ntSel.i = null;
+  renderNtList(); renderNtForm(); renderNtPreview();
+}
+function renderNtList() {
+  const p = P(), num = ntNumbers(p), gs = ntSorted(p);
+  $('#ntCount').textContent = gs.reduce((a, g) => a + 1 + g.items.length, 0);
+  if (!gs.length) { $('#ntList').innerHTML = '<div class="empty">Chưa có phiếu nào.<br>Bấm <b>＋ Phiếu…</b> ở trên để tạo,<br>hoặc <button class="btn sm" id="bNtSample" style="margin-top:8px">📋 Nạp mẫu hồ sơ nghiệm thu</button></div>'; return; }
+  const sec = (s, t) => { const l = gs.filter(g => g.sec === s); return l.length ? `<div class="ntg">${t}</div>` + l.map(g =>
+    `<div class="di ${ntSel.g === g.id && !ntSel.i ? 'on' : ''}" data-g="${g.id}"><div class="a">${esc(num.get(g.id).split('/').pop())}<span>${vnDate(g.ngay)}</span></div><div class="b">${esc(g.muc || '(chưa ghi mục)')}</div></div>`
+    + g.items.map(it => `<div class="di sub ${ntSel.i === it.id ? 'on' : ''}" data-g="${g.id}" data-i="${it.id}"><div class="a">${esc(num.get(it.id).split('/').pop())}<span>${it.ngay ? vnDate(it.ngay) : ''}</span></div><div class="b">${esc(it.ten || '(chưa ghi nội dung)')}</div></div>`).join('')).join('') : ''; };
+  $('#ntList').innerHTML = sec('A', 'A. Vật tư, thiết bị') + sec('B', 'B. Công việc xây dựng');
+}
+const inp = (o, f, v, ph = '', type = 'text') => `<input class="in" type="${type}" data-o="${o}" data-f="${f}" value="${esc(v)}" placeholder="${esc(ph)}">`;
+const area = (o, f, v, ph = '', h = 58) => `<textarea class="in" data-o="${o}" data-f="${f}" placeholder="${esc(ph)}" style="min-height:${h}px">${esc(v)}</textarea>`;
+function rowsEd(list, cols, rows) {
+  return `<table class="mini"><tr>${cols.map(c => `<th${c[2] ? ` style="width:${c[2]}"` : ''}>${c[1]}</th>`).join('')}<th style="width:28px"></th></tr>
+    ${rows.map((r, k) => `<tr>${cols.map(([f, , , t]) => t === 'ck' ? `<td class="ck"><input type="checkbox" data-o="i" data-list="${list}" data-idx="${k}" data-f="${f}" ${r[f] ? 'checked' : ''}></td>`
+      : `<td><input data-o="i" data-list="${list}" data-idx="${k}" data-f="${f}" value="${esc(r[f])}"></td>`).join('')}<td><button class="x" data-delrow="${list}" data-idx="${k}" title="Xóa dòng">×</button></td></tr>`).join('')}</table>
+    <button class="add" data-addrow="${list}" style="margin-top:4px">＋ Thêm dòng</button>`;
+}
+function renderNtForm() {
+  const f = $('#ntForm'), p = P(), g = NG(), it = NI(), num = ntNumbers(p);
+  if (!g) { f.innerHTML = '<div class="empty" style="padding:60px 10px">Chưa có phiếu yêu cầu nghiệm thu.<br>Tạo phiếu ở cột bên trái.<br><br>Trước khi làm, nhớ điền thông tin ở <b>🏢 Thông tin dự án</b> (phần "Thêm cho hồ sơ nghiệm thu").</div>'; return; }
+  if (!it) {
+    f.innerHTML = `<div class="fh"><div><b>📝 Phiếu yêu cầu nghiệm thu</b><small>${esc(num.get(g.id))}</small></div><button class="del" id="bNtDelG">🗑 Xóa phiếu</button></div>
+      <div class="sec two">
+        <div><span class="lbl">Thuộc phần</span><select class="in" data-o="g" data-f="sec"><option value="A" ${g.sec === 'A' ? 'selected' : ''}>A. Vật tư, thiết bị</option><option value="B" ${g.sec === 'B' ? 'selected' : ''}>B. Công việc xây dựng</option></select></div>
+        <div><span class="lbl">Ngày lập phiếu</span>${inp('g', 'ngay', g.ngay, '', 'date')}</div>
+        <div><span class="lbl">Số phiếu (để trống = tự đánh số)</span>${inp('g', 'so', g.so, num.get(g.id))}</div>
+        <div><span class="lbl">Mức độ yêu cầu</span><select class="in" data-o="g" data-f="mucDo">${Object.entries(MUCDO).map(([k, v]) => `<option value="${k}" ${g.mucDo === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+      </div>
+      <div class="sec"><span class="lbl">Mục</span>${inp('g', 'muc', g.muc, 'vd: Nghiệm thu thi công đào hố móng chính, móng neo')}</div>
+      <div class="sec"><div class="st">Các biên bản của phiếu này</div>
+        ${g.items.map(x => `<div class="icard" data-open="${x.id}"><div><b>${esc(x.ten || '(chưa ghi nội dung)')}</b><small>${esc(num.get(x.id))} · ${x.ngay ? vnDate(x.ngay) : ''} ${esc(x.gio)}</small></div><span>›</span></div>`).join('') || '<div class="empty" style="padding:10px">Chưa có biên bản nào.</div>'}
+        <div class="row" style="margin-top:8px"><select class="in" id="ntPreset">${Object.entries(NT_PRESETS).filter(([, v]) => v.sec === g.sec || v.kind === 'lm' || v === NT_PRESETS.trong).map(([k, v]) => `<option value="${k}">${v.kind === 'lm' ? '🧪 ' : ''}${esc(v.label)}</option>`).join('')}</select>
+        <button class="btn pr sm" id="bNtAddItem">＋ Thêm biên bản</button></div>
+        <small style="color:var(--muted)">Chọn mẫu có sẵn nội dung kiểm tra (theo hồ sơ mẫu), rồi sửa lại cho đúng.</small></div>`;
+    return;
+  }
+  const lm = it.kind === 'lm';
+  f.innerHTML = `<button class="back" data-open="">‹ Về phiếu ${esc(num.get(g.id))}</button>
+    <div class="fh"><div><b>${lm ? '🧪 Biên bản lấy mẫu' : '📄 Biên bản nghiệm thu'}</b><small>${esc(num.get(it.id))}</small></div><button class="del" id="bNtDelI">🗑 Xóa biên bản</button></div>
+    <div class="sec"><span class="lbl">Mục / nội dung nghiệm thu</span>${inp('i', 'ten', it.ten)}</div>
+    <div class="sec two">
+      <div><span class="lbl">Ngày</span>${inp('i', 'ngay', it.ngay, '', 'date')}</div>
+      <div><span class="lbl">Số biên bản (trống = tự đánh)</span>${inp('i', 'so', it.so, num.get(it.id))}</div>
+      <div><span class="lbl">Giờ bắt đầu</span>${inp('i', 'gio', it.gio, '08h00')}</div>
+      <div><span class="lbl">Giờ kết thúc (trống = +1 giờ)</span>${inp('i', 'gioKT', it.gioKT, plusHour(it.gio))}</div>
+    </div>
+    <div class="sec"><span class="lbl">Lĩnh vực (ghi ở phiếu yêu cầu)</span><div class="ckrow">${Object.entries(LVK).map(([k, v]) => `<label><input type="checkbox" data-o="i" data-map="lv" data-k="${k}" ${it.lv && it.lv[k] ? 'checked' : ''}> ${v}</label>`).join('')}</div></div>
+    <div class="sec"><span class="lbl">Ghi thêm ở mục 1 (vd: Tên vật tư…, Tên công việc: + …) – mỗi ý một dòng</span>${area('i', 'doiTuong', it.doiTuong)}</div>
+    ${lm ? `<div class="sec"><div class="st">4. Nội dung lấy mẫu</div>${rowsEd('mau', [['loai', 'Loại vật liệu'], ['coSo', 'Cơ sở, địa chỉ NSX'], ['dv', 'ĐV', '52px'], ['sl', 'Lượng', '52px'], ['ngaySX', 'Ngày SX, lô', '90px']], it.mau)}</div>`
+    : `<div class="sec"><div class="st">Bảng thống kê vật tư (nếu có)</div>${rowsEd('bangVT', [['ten', 'Loại vật liệu, quy cách'], ['dv', 'Đơn vị', '70px'], ['sl', 'Số lượng', '70px']], it.bangVT)}</div>
+      <div class="sec"><span class="lbl">Tiêu chuẩn áp dụng (mỗi dòng một TCVN, có thể để trống)</span>${area('i', 'tcvn', it.tcvn, 'vd: TCVN 4447:2012 (công tác đất…)')}</div>
+      <div class="sec"><span class="lbl">Phương pháp kiểm tra (dùng khi bảng không chia nhóm)</span><div class="ckrow">${Object.entries(PPK).map(([k, v]) => `<label><input type="checkbox" data-o="i" data-map="pp" data-k="${k}" ${it.pp && it.pp[k] ? 'checked' : ''}> ${v}</label>`).join('')}</div></div>
+      <div class="sec"><div class="st">4.2. Nội dung nghiệm thu</div>
+        <small style="color:var(--muted)">Có ghi "Nhóm" và "Phương pháp" thì bảng in theo nhóm (như móng, cột); để trống thì in bảng đơn giản.</small>
+        ${rowsEd('check', [['nhom', 'Nhóm', '24%'], ['nd', 'Nội dung kiểm tra'], ['pp', 'Phương pháp', '26%'], ['dat', 'Đạt', '42px', 'ck']], it.check)}</div>
+      <div class="sec"><span class="lbl">4.3. Ý kiến khác</span>${inp('i', 'ykKhac', it.ykKhac)}</div>`}
+    <div class="sec"><span class="lbl">5. Kết luận và kiến nghị (mỗi ý một dòng)</span>${area('i', 'ketLuan', it.ketLuan)}</div>
+    <div class="sec box"><label class="ckrow" style="margin:0"><input type="checkbox" data-o="i" data-map="phuLuc" data-k="on" ${it.phuLuc.on ? 'checked' : ''}> <b>Có phụ lục kèm theo</b></label>
+      ${it.phuLuc.on ? `<div style="margin-top:6px"><span class="lbl">Tên phụ lục (in sau chữ "PHỤ LỤC")</span><input class="in" data-o="i" data-map="phuLuc" data-k="title" value="${esc(it.phuLuc.title)}">
+      ${rowsEd('phuLuc.rows', [['nd', 'Nội dung'], ['dv', 'ĐV', '60px'], ['sl', 'SL', '56px'], ['gc', 'Ghi chú', '30%']], it.phuLuc.rows)}</div>` : ''}</div>`;
+}
+function renderNtPreview() {
+  const p = P(), g = NG(), it = NI(), num = ntNumbers(p);
+  $('#ntPreview').innerHTML = !g ? (p.nt.length ? '' : danhMucPage(p, num)) : it ? bbPage(p, g, it, num) : ycntPage(p, g, num);
+}
+const getList = (it, path) => path.split('.').reduce((o, k) => o[k], it);
+const ntForm = $('#ntForm');
+ntForm.addEventListener('input', e => {
+  const el = e.target, o = el.dataset.o; if (!o) return;
+  const obj = o === 'g' ? NG() : NI(); if (!obj) return;
+  const val = el.type === 'checkbox' ? el.checked : el.value;
+  if (el.dataset.list) getList(obj, el.dataset.list)[+el.dataset.idx][el.dataset.f] = val;
+  else if (el.dataset.map) { obj[el.dataset.map] = obj[el.dataset.map] || {}; obj[el.dataset.map][el.dataset.k] = val; if (el.dataset.k === 'on') { save(); renderNtForm(); renderNtPreview(); return; } }
+  else obj[el.dataset.f] = val;
+  save(); renderNtPreview(); renderNtList();
+  if (el.dataset.f === 'sec') renderNtForm();
+});
+ntForm.addEventListener('change', e => { if (e.target.tagName === 'SELECT' && e.target.dataset.o) e.target.dispatchEvent(new Event('input', {bubbles:true})); });
+ntForm.addEventListener('click', e => {
+  const b = e.target.closest('button, .icard'); if (!b) return;
+  const g = NG(), it = NI();
+  if (b.dataset.open !== undefined) { ntSel.i = b.dataset.open || null; renderNt(); return; }
+  if (b.id === 'bNtAddItem') {
+    const key = $('#ntPreset').value, last = g.items[g.items.length - 1];
+    const nx = ntItem(key, last ? last.ngay : g.ngay, last ? plusHour(last.gio) : '08h00');
+    if (!g.muc) g.muc = nx.ten;
+    g.items.push(nx); ntSel.i = nx.id; save(); renderNt(); return;
+  }
+  if (b.id === 'bNtDelG') { if (!confirm('Xóa phiếu này cùng ' + g.items.length + ' biên bản bên trong?')) return; P().nt = P().nt.filter(x => x.id !== g.id); ntSel = {g: null, i: null}; save(); renderNt(); return; }
+  if (b.id === 'bNtDelI') { if (!confirm('Xóa biên bản "' + (it.ten || '') + '"?')) return; g.items = g.items.filter(x => x.id !== it.id); ntSel.i = null; save(); renderNt(); return; }
+  if (b.dataset.addrow) {
+    const l = getList(it, b.dataset.addrow);
+    const tpl = {check: {nhom: '', nd: '', pp: '', dat: true}, bangVT: {ten: '', dv: '', sl: ''}, mau: {loai: '', coSo: '', dv: 'Mẫu', sl: '01', ngaySX: '', gc: ''}, 'phuLuc.rows': {nd: '', dv: '', sl: '', gc: ''}}[b.dataset.addrow];
+    const prev = l[l.length - 1]; l.push({...tpl, ...(b.dataset.addrow === 'check' && prev ? {nhom: prev.nhom} : {})});
+    save(); renderNtForm(); renderNtPreview(); return;
+  }
+  if (b.dataset.delrow) { getList(it, b.dataset.delrow).splice(+b.dataset.idx, 1); save(); renderNtForm(); renderNtPreview(); }
+});
+$('#ntList').addEventListener('click', e => {
+  if (e.target.id === 'bNtSample') { P().nt.push(...sampleNT()); save(); ntSel = {g: null, i: null}; renderNt(); toast('✅ Đã nạp mẫu hồ sơ nghiệm thu.'); return; }
+  const d = e.target.closest('.di'); if (!d) return;
+  ntSel = {g: d.dataset.g, i: d.dataset.i || null}; renderNt();
+});
+function addGroup(sec) { const g = ntGroup(sec, todayISO(), ''); P().nt.push(g); ntSel = {g: g.id, i: null}; save(); renderNt(); }
+$('#bAddA').onclick = () => addGroup('A');
+$('#bAddB').onclick = () => addGroup('B');
+function ntPrintOne() {
+  const p = P(), g = NG(), it = NI(), num = ntNumbers(p); if (!g) return toast('Chưa chọn phiếu nào.');
+  doPrint(it ? bbPage(p, g, it, num) : ycntPage(p, g, num) + g.items.map(x => bbPage(p, g, x, num)).join(''));
+}
+function ntPrintAll() {
+  const p = P(), num = ntNumbers(p), gs = ntSorted(p); if (!gs.length) return toast('Chưa có phiếu nào để in.');
+  const part = s => gs.filter(g => g.sec === s).map(g => ycntPage(p, g, num) + g.items.map(x => bbPage(p, g, x, num)).join('')).join('');
+  doPrint(ntCover(p, false) + ntCover(p, true) + danhMucPage(p, num)
+    + (gs.some(g => g.sec === 'A') ? divider('A.<br>HỒ SƠ NGHIỆM THU VẬT TƯ,<br>THIẾT BỊ NHẬP VÀO<br>CÔNG TRÌNH') + part('A') : '')
+    + (gs.some(g => g.sec === 'B') ? divider('B.<br>HỒ SƠ NGHIỆM THU<br>CÔNG VIỆC XÂY DỰNG') + part('B') : ''));
+}
+$('#bNtPrintOne').onclick = ntPrintOne; $('#bNtPrintOne2').onclick = ntPrintOne; $('#bNtPrintAll').onclick = ntPrintAll;
 
 renderAll();
 </script>
