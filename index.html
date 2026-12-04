@@ -158,6 +158,10 @@ table.staff input{width:100%;border:1px solid var(--line);border-radius:7px;padd
 .note{background:#f0f9ff;border:1px solid #b9e6fe;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
 .note ol{margin:6px 0 0;padding-left:20px}
 pre.code{background:#101828;color:#d0f0e6;border-radius:10px;padding:12px;font-size:12px;overflow:auto;max-height:340px;white-space:pre}
+.help h4{margin:18px 0 6px;font-size:15px;color:var(--brand)}
+.help p,.help li{font-size:14px}
+.help ul{margin:4px 0;padding-left:20px}
+.help li{margin:3px 0}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1d2433;color:#fff;padding:10px 16px;border-radius:10px;z-index:60;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 </style>
 </head>
@@ -176,6 +180,7 @@ pre.code{background:#101828;color:#d0f0e6;border-radius:10px;padding:12px;font-s
     <button id="bPull" class="g">⬇ Kéo từ Sheet</button>
     <button id="bPush" class="p">⬆ Đẩy lên Sheet</button>
     <button id="bBackup">💾 Sao lưu / Khôi phục</button>
+    <button id="bHelp" style="background:var(--accent);border-color:var(--accent);color:#1d1300">❓ Hướng dẫn</button>
   </div>
 </header>
 
@@ -263,6 +268,51 @@ pre.code{background:#101828;color:#d0f0e6;border-radius:10px;padding:12px;font-s
       <p><button class="btn pr" id="bExport">⬇ Tải file sao lưu (.json)</button></p>
       <p><button class="btn" id="bImport">⬆ Mở file sao lưu…</button> <input type="file" id="fImport" accept=".json,application/json" class="hidden"></p>
       <p style="color:var(--muted);font-size:12px">Mở file sao lưu sẽ <b>thay thế</b> toàn bộ dữ liệu hiện có trên máy này.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Hộp thoại hướng dẫn -->
+<div class="modal hidden" id="mHelp">
+  <div class="dlg" style="width:min(720px,100%)">
+    <div class="dh"><span>❓ Hướng dẫn sử dụng</span><button data-close>×</button></div>
+    <div class="db help">
+      <div class="note"><b>Muốn xem thử với dữ liệu mẫu?</b> Bấm nút dưới đây: công cụ thêm một dự án mẫu (10 ngày nhật ký cột đo gió, 6 cán bộ), không xóa dữ liệu của anh.
+        <p style="margin:8px 0 0"><button class="btn pr" data-sample>📋 Nạp dữ liệu mẫu</button></p></div>
+      <h4>Bước 1 – Điền thông tin dự án và tên người ký</h4>
+      <p>Bấm nút <b>🏢 Thông tin dự án & Nhân sự</b> trên thanh trên cùng. Điền:</p>
+      <ul>
+        <li>Tên công trình, gói thầu, hạng mục, địa điểm.</li>
+        <li>Tên Chủ đầu tư, Tổng thầu, Đơn vị thi công.</li>
+        <li><b>Tên người ký</b>: người giám sát của CĐT, người giám sát của Tổng thầu, người quản lý nhật ký (ĐVTC), giám đốc ĐVTC. Các tên này tự hiện ở chỗ ký cuối mỗi trang và trên bìa.</li>
+        <li>Kéo xuống dưới: <b>Danh sách cán bộ</b> công trường. Bấm <b>＋ Thêm cán bộ</b> để thêm người.</li>
+      </ul>
+      <p>Gõ xong là tự lưu, bấm <b>Xong</b> để đóng.</p>
+      <h4>Bước 2 – Thêm ngày thi công</h4>
+      <p>Ở cột <b>Các ngày nhật ký</b>, chọn ngày rồi bấm <b>＋ Tạo</b>. Nếu để tick ô "Chép…", ngày mới tự chép công việc, thiết bị, nhân công từ ngày trước, anh chỉ sửa chỗ khác.</p>
+      <h4>Bước 3 – Ghi nhật ký trong ngày</h4>
+      <ul>
+        <li>Chọn thời tiết, gõ công việc, thiết bị và số lượng, nhân công và số lượng.</li>
+        <li>Bấm <b>＋ Thêm dòng</b> (hoặc Enter ở ô cuối) để thêm dòng; bấm <b>×</b> để xóa dòng.</li>
+        <li>Chọn đánh giá vệ sinh, an toàn; ghi ý kiến giám sát và ý kiến nhà thầu nếu có.</li>
+        <li>Bên phải (trên điện thoại là phía dưới) là bản xem trước trang in.</li>
+        <li>Sai ngày: bấm <b>📅 Đổi ngày</b>. Xóa cả ngày: bấm <b>🗑 Xóa</b>.</li>
+      </ul>
+      <h4>Bước 4 – In, xuất PDF, Excel</h4>
+      <ul>
+        <li><b>In / PDF ngày này</b>: in trang đang chọn.</li>
+        <li><b>In / PDF toàn bộ quyển</b>: bìa, trang thông tin, danh sách cán bộ, rồi tất cả các ngày.</li>
+        <li>Muốn ra file PDF: ở hộp in, mục "Máy in" chọn <b>Lưu dưới dạng PDF</b>.</li>
+        <li><b>Xuất Excel</b>: tải file .xlsx gồm thông tin, cán bộ và nhật ký từng ngày.</li>
+      </ul>
+      <h4>Giữ dữ liệu an toàn</h4>
+      <ul>
+        <li>Dữ liệu lưu trong trình duyệt của <b>máy đang dùng</b>. Máy khác không thấy.</li>
+        <li>Thỉnh thoảng bấm <b>💾 Sao lưu → Tải file sao lưu</b> và cất vào OneDrive. Sang máy khác thì bấm <b>Mở file sao lưu</b>.</li>
+        <li>Muốn nhiều máy dùng chung: bấm <b>⚙️ Kết nối Google Sheet</b> và làm theo 4 bước trong đó, rồi dùng <b>Đẩy lên Sheet</b> / <b>Kéo từ Sheet</b>.</li>
+      </ul>
+      <h4>Nhiều công trình</h4>
+      <p>Bấm <b>＋ Dự án mới</b> để tạo công trình khác; chọn công trình ở ô danh sách trên cùng bên trái. Xóa công trình: trong <b>Thông tin dự án</b>, bấm <b>🗑 Xóa dự án này</b>.</p>
     </div>
   </div>
 </div>
@@ -393,7 +443,7 @@ function summary(d) { return d.works.filter(Boolean).join('; ') || '(chưa nhậ
 function renderList() {
   const p = P();
   $('#dCount').textContent = p.days.length;
-  if (!p.days.length) { $('#dList').innerHTML = '<div class="empty">Chưa có ngày nào.<br>Chọn ngày ở trên rồi bấm <b>＋ Tạo</b>.</div>'; return; }
+  if (!p.days.length) { $('#dList').innerHTML = '<div class="empty">Chưa có ngày nào.<br>Chọn ngày ở trên rồi bấm <b>＋ Tạo</b>.<br><br>Hoặc xem thử:<br><button class="btn sm" data-sample style="margin-top:6px">📋 Nạp dữ liệu mẫu</button></div>'; return; }
   $('#dList').innerHTML = [...p.days].reverse().map(d =>
     `<div class="di ${d.id === curDay ? 'on' : ''}" data-id="${d.id}"><div class="a">Ngày ${vnDate(d.date)}<span>${WX[d.weather] || ''}</span></div><div class="b">${esc(summary(d))}</div></div>`).join('');
 }
@@ -638,6 +688,17 @@ document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e =
   if (e.target === m || e.target.closest('[data-close]')) { m.classList.add('hidden'); renderAll(); }
 }));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal:not(.hidden)').forEach(m => { m.classList.add('hidden'); renderAll(); }); });
+
+/* ---------------- Hướng dẫn & dữ liệu mẫu ---------------- */
+$('#bHelp').onclick = () => show('#mHelp');
+document.addEventListener('click', e => {
+  if (!e.target.closest('[data-sample]')) return;
+  const p = sampleData().projects[0];
+  p.info.ten = SAMPLE_NAME + ' (mẫu)';
+  S.projects.push(p); S.cur = p.id; curDay = null; save(true);
+  hide('#mHelp'); renderAll(); toast('✅ Đã thêm dự án mẫu – chọn ở ô danh sách dự án trên cùng.', 3500);
+});
+try { if (!localStorage.getItem('nktc:helpSeen')) { localStorage.setItem('nktc:helpSeen', '1'); show('#mHelp'); } } catch (e) {}
 
 $('#bPrintDay').onclick = printDay; $('#bPrintDay2').onclick = printDay; $('#bPrintAll').onclick = printAll;
 
