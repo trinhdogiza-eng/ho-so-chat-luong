@@ -314,10 +314,10 @@ function sampleData() {
   // Dữ liệu mẫu lấy từ nhật ký cột đo gió (đã bỏ gói thầu/hợp đồng và tên cột)
   const p = blankProject(SAMPLE_NAME);
   Object.assign(p.info, {
-    goiThau:'', hangMuc:'', diaDiem:'Huyện Khamkeuth, Tỉnh Bolikhamsai, CHDCND Lào',
+    goiThau:'', hangMuc:'', diaDiem:'',
     cdt:'P.TIỀM NĂNG GIÓ', gsCdt:'Nguyễn Văn Thế',
     tongThau:'CÔNG TY TNHH XÂY DỰNG VÀ THƯƠNG MẠI PHÚ XUÂN', gsTongThau:'Nguyễn Văn Minh',
-    dvtc:'CÔNG TY TNHH AMV VIỆT NAM', qlNhatKy:'Nguyễn Văn Tuấn', giamDoc:'VŨ TRUNG HIẾU',
+    dvtc:'', qlNhatKy:'Nguyễn Văn Tuấn', giamDoc:'VŨ TRUNG HIẾU',
     quyenSo:'01', khoiCong:'2026-05-14'
   });
   p.staff = [
@@ -354,6 +354,8 @@ try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
 const oldSample = S && Array.isArray(S.projects) && S.projects.length === 1 && S.projects[0].info.ten === 'Công trình mẫu – có thể xóa';
 if (!S || !Array.isArray(S.projects) || !S.projects.length || oldSample) { S = {...sampleData(), sheet: S && S.sheet}; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 S.sheet = S.sheet || {url:'', key:''};
+// Bản mẫu trước còn tên nhà thầu và địa điểm: xóa đi
+S.projects.forEach(p => { if (p.info.ten === SAMPLE_NAME && p.info.dvtc === 'CÔNG TY TNHH AMV VIỆT NAM') { p.info.dvtc = p.info.diaDiem = ''; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} } });
 let curDay = null;
 
 const P = () => S.projects.find(p => p.id === S.cur) || S.projects[0];
