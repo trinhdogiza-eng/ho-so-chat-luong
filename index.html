@@ -418,7 +418,7 @@ ul.wl{margin:6px 0 0;padding-left:18px;font-size:13px}ul.wl li{margin:3px 0}
       <h4>Tự lập cả bộ hồ sơ theo hợp đồng & cảnh báo tiến độ</h4>
       <ul>
         <li>Bấm <b>📑 Hợp đồng & Tiến độ</b>, điền số và ngày hợp đồng, ngày khởi công, <b>thời hạn thi công theo hợp đồng (số ngày kể từ ngày khởi công)</b> – công cụ tự tính hạn hoàn thành (tính cả ngày khởi công) – và người ký của các bên. Mục 4 so ngày kết thúc hồ sơ với thời hạn này để báo còn dư hay chậm bao nhiêu ngày.</li>
-        <li>Chọn <b>Loại cột</b>: <b>móng bê tông</b> (trình tự hồ sơ cột The Light: vật tư, lấy mẫu, móng bê tông…) hoặc <b>móng thép</b> (trình tự hồ sơ cột Phakao: khảo sát, mở đường, móng thép lắp ghép, lắp cột, lắp thiết bị; có phụ lục vật tư móng thép, cột thép). Công cụ tự chia các giai đoạn theo thời gian hợp đồng; anh sửa ngày từng giai đoạn nếu cần.</li>
+        <li>Chọn <b>Loại cột</b>: <b>móng bê tông</b> (trình tự hồ sơ cột The Light: vật tư, lấy mẫu, móng bê tông…) hoặc <b>móng thép</b> (trình tự hồ sơ cột Phakao: khảo sát, mở đường, móng thép lắp ghép, lắp cột, lắp thiết bị; có phụ lục vật tư móng thép, cột thép). Hợp đồng không làm đường tạm thì bỏ dấu ở ô <b>"Hợp đồng có thi công đường tạm"</b> – nhật ký sẽ không có các ngày mở đường. Công cụ tự chia các giai đoạn theo thời gian hợp đồng; anh sửa ngày từng giai đoạn nếu cần.</li>
         <li>Bấm <b>⚙ Tự lập nhật ký + hồ sơ nghiệm thu</b>: công cụ ghi nhật ký từng ngày và tạo phiếu, biên bản nghiệm thu cùng ngày. Ngày nào có nghiệm thu thì nhật ký ngày đó ghi việc nghiệm thu, nên hai bộ khớp nhau. <b>Lưu ý: việc này thay toàn bộ nhật ký và biên bản cũ của dự án – nên sao lưu trước.</b></li>
         <li><b>Ngày mưa:</b> ở mục 3 nhập số ngày mưa rồi bấm <b>Tự xếp ngày mưa</b>. Công cụ chỉ cho tối đa số ngày dư (thời gian chờ giữa các giai đoạn), dồn các giai đoạn lại nên công trình vẫn xong đúng hạn hợp đồng. Ngày mưa được ghi nhật ký "Thời tiết mưa, ảnh hưởng đến tiến độ…", kèm ý kiến nhà thầu; khung ghi chú cho biết mưa ngày nào, vẫn kịp hạn hay không. Có thể sửa số ngày mưa từng giai đoạn trong bảng.</li>
         <li>Sau đó anh sửa lại ngày giờ cho đúng thực tế. Dòng cảnh báo dưới tên dự án báo khi chậm so với kế hoạch hoặc hợp đồng, khi biên bản không có nhật ký ngày đó, hoặc khi thiếu người ký. Bấm <b>🔧 Sửa tự động</b> để ghi bổ sung cho khớp.</li>
@@ -1482,7 +1482,7 @@ const STAGES_THEP = [
 ];
 const MUA_TEN = {ks:'khảo sát mặt bằng', duong:'mở đường tiếp cận cột đo gió', vtmong:'vận chuyển vật tư phần móng', vttd:'vận chuyển vật tư, phát quang mặt bằng', mong:'thi công móng', cot:'lắp dựng cột thép', tb:'lắp đặt thiết bị đo gió'};
 const LOAI_MONG = {betong:'Móng bê tông (theo hồ sơ cột The Light)', thep:'Móng thép (theo hồ sơ cột Phakao)'};
-const SS = p => p && p.loaiMong === 'thep' ? STAGES_THEP : STAGES;
+const SS = p => { const s = p && p.loaiMong === 'thep' ? STAGES_THEP : STAGES; return p && p.khongDuong ? s.filter(x => x.key !== 'duong') : s; };
 const stageBy = (p, k) => SS(p).find(s => s.key === k);
 const stageOfMap = p => { const m = {}; SS(p).forEach(s => s.nt.forEach(n => n.items.forEach(([k]) => m[k] = s.key))); return m; };
 const workLine = it => it.kind === 'lm' || /^nghiệm thu/i.test(it.ten) ? it.ten : 'Nghiệm thu ' + lcFirst(it.ten);
@@ -1683,7 +1683,7 @@ function openHd() {
 function renderHdPlan() {
   const p = P(), plan = ensurePlan(p);
   $('#hdPlan').innerHTML = `<div class="st2"><span>3. Kế hoạch thi công (tự chia theo ngày hợp đồng – sửa được)</span>${plan ? '<button class="add" id="bReplan">↻ Chia lại theo ngày hợp đồng</button>' : ''}</div>`
-    + `<div class="row" style="font-size:13px"><b>Loại cột:</b><select class="in" id="loaiMong" style="width:auto">${Object.entries(LOAI_MONG).map(([k, v]) => `<option value="${k}" ${(p.loaiMong || 'betong') === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>`
+    + `<div class="row" style="font-size:13px"><b>Loại cột:</b><select class="in" id="loaiMong" style="width:auto">${Object.entries(LOAI_MONG).map(([k, v]) => `<option value="${k}" ${(p.loaiMong || 'betong') === k ? 'selected' : ''}>${v}</option>`).join('')}</select>${p.loaiMong === 'thep' ? `<label style="display:flex;gap:5px;align-items:center;margin-left:10px"><input type="checkbox" id="coDuong" ${p.khongDuong ? '' : 'checked'}> Hợp đồng có thi công đường tạm (mở đường tiếp cận)</label>` : ''}</div>`
     + (!plan ? '<div class="empty">Điền <b>Ngày khởi công</b> và <b>Ngày hoàn thành</b> ở mục 1 để công cụ chia các giai đoạn.</div>'
     : `<div class="row" style="font-size:13px;flex-wrap:wrap"><span>🌧 Số ngày mưa ghi vào nhật ký:</span><input class="in" type="number" min="0" id="rainN" value="${rainTotal(p) || Math.min(slackOf(p), Math.max(1, Math.round(SS(p).length * 2)))}" style="width:70px">
         <button class="btn sm" id="bRain">Tự xếp ngày mưa</button>${rainTotal(p) ? '<button class="btn sm" id="bRain0">Bỏ ngày mưa</button>' : ''}<small class="s-mu">Tối đa ${slackOf(p)} ngày để không chậm hợp đồng</small></div>
@@ -1740,6 +1740,7 @@ $('#mHd').addEventListener('change', e => {
     save(); renderHdPlan(); renderHdStatus();
   }
   if (el.id === 'genWx') { p.genWx = el.value; save(); }
+  if (el.id === 'coDuong') { p.khongDuong = !el.checked; if (p.rain) delete p.rain.duong; p.planAuto = true; p.plan = null; ensurePlan(p); save(); renderHdPlan(); renderHdStatus(); }
   if (el.id === 'loaiMong') { p.loaiMong = el.value; p.planAuto = true; p.plan = null; ensurePlan(p); save(); renderHdPlan(); renderHdStatus(); }
 });
 $('#mHd').addEventListener('click', e => {
