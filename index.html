@@ -212,6 +212,16 @@ pre.code{background:#101828;color:#d0f0e6;border-radius:10px;padding:12px;font-s
 .help p,.help li{font-size:14px}
 .help ul{margin:4px 0;padding-left:20px}
 .help li{margin:3px 0}
+.tdal{margin-top:8px;font-size:13px;font-weight:600;border-radius:8px;padding:6px 10px;cursor:pointer;display:none}
+.tdal.ok{display:inline-block;background:#ecfdf3;color:#067647;border:1px solid #abefc6}
+.tdal.warn{display:inline-block;background:#fffaeb;color:#b54708;border:1px solid #fedf89}
+.tdal.err{display:inline-block;background:#fef3f2;color:#b42318;border:1px solid #fecdca}
+table.td{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+table.td th,table.td td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:middle}
+table.td th{font-size:11.5px;color:var(--muted);font-weight:600}
+table.td input{border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+.s-ok{color:#067647;font-weight:600}.s-warn{color:#b54708;font-weight:600}.s-err{color:#b42318;font-weight:600}.s-mu{color:var(--muted)}
+ul.wl{margin:6px 0 0;padding-left:18px;font-size:13px}ul.wl li{margin:3px 0}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1d2433;color:#fff;padding:10px 16px;border-radius:10px;z-index:60;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 </style>
 </head>
@@ -226,6 +236,7 @@ pre.code{background:#101828;color:#d0f0e6;border-radius:10px;padding:12px;font-s
     <select id="projSel" title="Chọn dự án"></select>
     <button id="bNewProj">＋ Dự án mới</button>
     <button id="bInfo">🏢 Thông tin dự án & Nhân sự</button>
+    <button id="bHd">📑 Hợp đồng & Tiến độ</button>
     <button id="bSheet">⚙️ Kết nối Google Sheet</button>
     <button id="bPull" class="g">⬇ Kéo từ Sheet</button>
     <button id="bPush" class="p">⬆ Đẩy lên Sheet</button>
@@ -240,6 +251,7 @@ pre.code{background:#101828;color:#d0f0e6;border-radius:10px;padding:12px;font-s
       <span class="tag" id="pTag"></span>
       <h2 id="pName"></h2>
       <p id="pSub"></p>
+      <div id="tdAlert" class="tdal"></div>
     </div>
     <button class="btn xl nk-only" id="bExcel">📗 Xuất Excel (.xlsx)</button>
     <button class="btn pd nk-only" id="bPrintDay">🖨 In / PDF ngày này</button>
@@ -299,6 +311,23 @@ pre.code{background:#101828;color:#d0f0e6;border-radius:10px;padding:12px;font-s
     </div>
     <div class="df">
       <button class="btn pd" id="bDelProj">🗑 Xóa dự án này</button>
+      <button class="btn pr" data-close>Xong (đã tự lưu)</button>
+    </div>
+  </div>
+</div>
+
+<!-- Hộp thoại hợp đồng, kế hoạch, tiến độ -->
+<div class="modal hidden" id="mHd">
+  <div class="dlg" style="width:min(1000px,100%)">
+    <div class="dh"><span>📑 Hợp đồng, kế hoạch & tiến độ</span><button data-close>×</button></div>
+    <div class="db">
+      <div class="note"><b>Cách làm:</b><ol><li>Điền hợp đồng và người ký (mục 1, 2).</li><li>Xem kế hoạch các giai đoạn ở mục 3. Công cụ tự chia theo ngày bắt đầu và hoàn thành; anh sửa ngày nếu cần.</li><li>Bấm <b>⚙ Tự lập nhật ký + hồ sơ nghiệm thu</b>. Sau đó sửa ngày, giờ theo thực tế; mục 4 báo chậm tiến độ và chỗ chưa khớp.</li></ol></div>
+      <div id="hdFields"></div>
+      <div id="hdPlan"></div>
+      <div id="hdStatus"></div>
+    </div>
+    <div class="df">
+      <button class="btn dk" id="bGen">⚙ Tự lập nhật ký + hồ sơ nghiệm thu</button>
       <button class="btn pr" data-close>Xong (đã tự lưu)</button>
     </div>
   </div>
@@ -385,6 +414,13 @@ pre.code{background:#101828;color:#d0f0e6;border-radius:10px;padding:12px;font-s
         <li>Số phiếu, số biên bản <b>tự đánh</b> theo ngày (YCNT-VLĐV-01, NT-VLĐV-01, BBLM-01, YCNT-01, NTCV-01…). Muốn số khác thì gõ vào ô số.</li>
         <li><b>📘 In / PDF cả tập nghiệm thu</b>: bìa, bìa có chữ ký giám đốc, danh mục hồ sơ, rồi phần A và phần B. <b>🖨 In phiếu đang chọn</b>: in phiếu kèm các biên bản của nó, hoặc một biên bản.</li>
       </ul>
+      <h4>Tự lập cả bộ hồ sơ theo hợp đồng & cảnh báo tiến độ</h4>
+      <ul>
+        <li>Bấm <b>📑 Hợp đồng & Tiến độ</b>, điền số và ngày hợp đồng, ngày khởi công, ngày hoàn thành, người ký của các bên.</li>
+        <li>Công cụ tự chia 5 giai đoạn thi công cột đo gió theo thời gian hợp đồng; anh sửa ngày từng giai đoạn nếu cần.</li>
+        <li>Bấm <b>⚙ Tự lập nhật ký + hồ sơ nghiệm thu</b>: công cụ ghi nhật ký từng ngày và tạo phiếu, biên bản nghiệm thu cùng ngày. Ngày nào có nghiệm thu thì nhật ký ngày đó ghi việc nghiệm thu, nên hai bộ khớp nhau. <b>Lưu ý: việc này thay toàn bộ nhật ký và biên bản cũ của dự án – nên sao lưu trước.</b></li>
+        <li>Sau đó anh sửa lại ngày giờ cho đúng thực tế. Dòng cảnh báo dưới tên dự án báo khi chậm so với kế hoạch hoặc hợp đồng, khi biên bản không có nhật ký ngày đó, hoặc khi thiếu người ký. Bấm <b>🔧 Sửa tự động</b> để ghi bổ sung cho khớp.</li>
+      </ul>
       <h4>Giữ dữ liệu an toàn</h4>
       <ul>
         <li>Dữ liệu lưu trong trình duyệt của <b>máy đang dùng</b>. Máy khác không thấy.</li>
@@ -439,7 +475,9 @@ const INFO_FIELDS = [
   ['viTriTru', 'Vị trí trụ / cột (vd: Cột đo gió 120m - Vị trí M6)'],
   ['viTri', 'Nơi nghiệm thu (vd: Tại công trường xây dựng cột đo gió…)', 1],
   ['noiKy', 'Nơi lập biên bản (ghi trước ngày, vd: tên tỉnh)'],
-  ['hopDong', 'Căn cứ hợp đồng (vd: Hợp đồng số … ngày … giữa … và …)', 1, 'ta'],
+  ['soHD', 'Số hợp đồng'],
+  ['ngayHD', 'Ngày ký hợp đồng', 0, 'date'],
+  ['hopDong', 'Căn cứ hợp đồng (trống = tự ghi theo số, ngày hợp đồng) (vd: Hợp đồng số … ngày … giữa … và …)', 1, 'ta'],
   ['dvTN', 'Đơn vị thí nghiệm (cho biên bản lấy mẫu)'],
   ['nguoiTN', 'Người của đơn vị thí nghiệm'],
   ['cvTN', 'Chức vụ người thí nghiệm (vd: Thí nghiệm viên)'],
@@ -629,6 +667,7 @@ function save(now) {
   clearTimeout(saveT);
   const w = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('⚠ Không lưu được trên máy này: ' + e.message); } };
   now ? w() : (saveT = setTimeout(w, 250));
+  clearTimeout(save.a); save.a = setTimeout(() => { if (typeof renderTdAlert === 'function') renderTdAlert(); }, 400);
 }
 function toast(msg, ms = 2600) {
   const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
@@ -642,6 +681,7 @@ function renderAll() {
   $('#projSel').innerHTML = S.projects.map(x => `<option value="${x.id}" ${x.id === p.id ? 'selected' : ''}>${esc(x.info.hangMuc ? x.info.hangMuc + ' – ' : '')}${esc(x.info.ten || '(Chưa đặt tên dự án)')}</option>`).join('');
   renderHead(); renderList(); renderForm(); renderPreview();
   if (typeof renderNt === 'function') renderNt();
+  if (typeof renderTdAlert === 'function') renderTdAlert();
   $('#mode').className = S.sheet.url ? 'on' : '';
   $('#mode').innerHTML = '<i></i>' + (S.sheet.url ? 'Đã kết nối Google Sheet' : 'Lưu trên máy này (chưa kết nối Google Sheet)');
 }
@@ -1126,7 +1166,7 @@ function bbPage(p, g, it, num) {
     <div class="row2"><span>- Ông/Bà: ${esc(x.name)}</span><span>Chức vụ: ${esc(x.cv)}</span></div>`).join('')
     + (lm ? `<div class="hi">2.${L.length + 1}. Đại diện Đơn vị thí nghiệm: ${esc(i.dvTN)}</div><div class="row2"><span>- Ông/Bà: ${esc(i.nguoiTN)}</span><span>Chức vụ: ${esc(i.cvTN)}</span></div>` : '');
   const gioKT = it.gioKT || plusHour(it.gio);
-  const canCu = [i.hopDong, 'Quy trình nghiệm thu đã được thống nhất giữa Chủ đầu tư và các Nhà thầu có liên quan;',
+  const canCu = [hdText(i), 'Quy trình nghiệm thu đã được thống nhất giữa Chủ đầu tư và các Nhà thầu có liên quan;',
     'Hồ sơ thiết kế bản vẽ thi công và những thay đổi thiết kế đã được Chủ đầu tư chấp thuận liên quan đến đối tượng nghiệm thu;',
     'Các tiêu chuẩn thi công và nghiệm thu áp dụng, chỉ dẫn kỹ thuật có liên quan;'].filter(Boolean).map(s => `<p class="in">- ${esc(s)}</p>`).join('')
     + splitLines(it.tcvn).map(s => `<p class="in" style="padding-left:44px">+ ${esc(s)}</p>`).join('')
@@ -1326,6 +1366,217 @@ function ntPrintAll() {
     + (gs.some(g => g.sec === 'B') ? divider('B.<br>HỒ SƠ NGHIỆM THU<br>CÔNG VIỆC XÂY DỰNG') + part('B') : ''));
 }
 $('#bNtPrintOne').onclick = ntPrintOne; $('#bNtPrintOne2').onclick = ntPrintOne; $('#bNtPrintAll').onclick = ntPrintAll;
+
+/* =========================================================
+   HỢP ĐỒNG, KẾ HOẠCH, TỰ LẬP HỒ SƠ & CẢNH BÁO TIẾN ĐỘ
+   ========================================================= */
+const addDays = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const diffDays = (a, b) => Math.round((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 864e5);
+function hdText(i) {
+  if (i.hopDong) return i.hopDong;
+  if (!i.soHD) return '';
+  const a = i.tongThau || i.cdt, b = i.dvtc;
+  return `Hợp đồng số ${i.soHD}${i.ngayHD ? ' ngày ' + vnDate(i.ngayHD) : ''}${a && b ? ` giữa ${a} và ${b}` : ''};`;
+}
+// Các giai đoạn thi công cột đo gió (theo hồ sơ mẫu). f = vị trí trong thời gian hợp đồng (0 → 1)
+const VC = 'Vận chuyển vật tư lên vị trí thi công';
+const STAGES = [
+  {key:'vtmong', ten:'Vật tư, lấy mẫu thí nghiệm phần móng', f:[0, .05], min:2, eq:'Máy kéo', eqQ:3, cn:5,
+   works: k => k === 0 ? [VC, 'Tập kết vật tư, chuẩn bị lấy mẫu thí nghiệm'] : [VC],
+   nt:[{sec:'A', muc:'Lấy mẫu vật liệu đầu vào phần móng', day:'last', items:[['vt_mong', '08h00'], ['lm_betong', '09h30'], ['lm_thep', '13h30']]}]},
+  {key:'vttd', ten:'Vật tư tiếp địa, phát quang mặt bằng', f:[.42, .46], min:2, eq:'Máy múc', eqQ:1, cn:5,
+   works: k => k === 0 ? [VC] : ['Phát quang, dọn dẹp mặt bằng vị trí thi công'],
+   nt:[{sec:'A', muc:'Nghiệm thu vật tư thi công hệ thống tiếp địa', day:'last', items:[['vt_tiepdia', '09h30']]}]},
+  {key:'mong', ten:'Đào hố móng, thi công móng chính, móng neo', f:[.47, .55], min:3, eq:'Máy múc', eqQ:1, cn:5,
+   works: (k, n) => k === 0 ? ['Định vị tim móng', 'Đào hố móng chính', 'Đào hố móng neo']
+     : k < n - 1 ? ['Lắp dựng móng cột', 'Gia công cốt thép, ván khuôn, đổ bê tông móng neo', 'Lắp dựng móng neo']
+     : ['Lấp đất hố móng chính, móng neo', 'Thi công hệ thống tiếp địa'],
+   nt:[{sec:'B', muc:'Nghiệm thu thi công đào hố móng chính, móng neo', day:1, items:[['dao_mong', '08h00'], ['dam_k90', '09h30']]},
+       {sec:'B', muc:'Nghiệm thu công việc xây dựng móng chính', day:'last', items:[['mong_chinh', '15h00']]},
+       {sec:'B', muc:'Nghiệm thu công việc xây dựng móng neo', day:'last', items:[['mong_neo', '16h30']]}]},
+  {key:'cot', ten:'Vật tư cột, lắp dựng cột, căng cáp néo', f:[.86, .96], min:3, eq:'Máy tời kéo', eqQ:1, cn:4,
+   works: k => k === 0 ? ['Vận chuyển vật tư cột thép lên vị trí thi công', 'Lắp dựng cột và phụ kiện'] : ['Lắp dựng cột và phụ kiện', 'Căng cáp néo'],
+   nt:[{sec:'A', muc:'Nghiệm thu vật tư thi công cột thép', day:0, items:[['vt_cot', '08h00']]},
+       {sec:'B', muc:'Nghiệm thu cột thép sau khi lắp dựng, căng cáp néo', day:'last', items:[['lap_cot', '15h00'], ['cang_cap', '16h00']]}]},
+  {key:'tb', ten:'Lắp đặt thiết bị đo gió, tiếp địa, hoàn thiện', f:[.97, 1], min:1, eq:'Máy tời kéo', eqQ:1, cn:5,
+   works: (k, n) => k === n - 1 ? ['Lắp đặt thiết bị đo gió', 'Dọn mặt bằng sau thi công'] : ['Lắp đặt thiết bị đo gió'],
+   nt:[{sec:'A', muc:'Nghiệm thu thiết bị đo gió trước khi lắp đặt', day:0, items:[['tb_truoc', '08h00']]},
+       {sec:'B', muc:'Nghiệm thu lắp đặt tiếp địa, thiết bị đo gió', day:'last', items:[['tiep_dia', '13h30'], ['lap_tb', '15h30']]}]},
+];
+const STAGE_OF = {}; STAGES.forEach(s => s.nt.forEach(n => n.items.forEach(([k]) => STAGE_OF[k] = s.key)));
+const stageBy = k => STAGES.find(s => s.key === k);
+const workLine = it => it.kind === 'lm' || /^nghiệm thu/i.test(it.ten) ? it.ten : 'Nghiệm thu ' + lcFirst(it.ten);
+const norm = s => String(s || '').toLocaleLowerCase('vi').replace(/\s+/g, ' ').trim();
+
+function splitPlan(i) {
+  if (!i.khoiCong || !i.hoanThanh || i.hoanThanh < i.khoiCong) return null;
+  const T = diffDays(i.khoiCong, i.hoanThanh); let prev = -1;
+  return STAGES.map(st => {
+    let s = Math.round(st.f[0] * T), e = Math.round(st.f[1] * T);
+    if (s <= prev) s = prev + 1;
+    if (e - s + 1 < st.min) e = s + st.min - 1;
+    prev = e; return {key: st.key, bd: addDays(i.khoiCong, s), kt: addDays(i.khoiCong, e)};
+  });
+}
+function ensurePlan(p) {
+  if (p.planAuto !== false || !Array.isArray(p.plan)) { const pl = splitPlan(p.info); if (pl) { p.plan = pl; if (p.planAuto === undefined) p.planAuto = true; } }
+  return Array.isArray(p.plan) ? p.plan : null;
+}
+
+function generateAll(p) {
+  const plan = ensurePlan(p); if (!plan) return false;
+  const wx = p.genWx || 'nang', days = {}, nt = [];
+  plan.forEach(r => {
+    const st = stageBy(r.key), n = Math.max(1, diffDays(r.bd, r.kt) + 1);
+    for (let k = 0; k < n; k++) {
+      const date = addDays(r.bd, k), d = days[date] || blankDay(date);
+      d.weather = wx; d.works = [...(days[date] ? d.works : []), ...st.works(k, n)];
+      d.equips = [{name: st.eq, qty: String(st.eqQ)}]; d.labors = [{name: 'Công nhân', qty: String(st.cn)}];
+      days[date] = d;
+    }
+    st.nt.forEach(def => {
+      const idx = def.day === 'last' ? n - 1 : Math.min(def.day, n - 1), date = addDays(r.bd, idx);
+      const g = ntGroup(def.sec, addDays(date, -1), def.muc);
+      g.items = def.items.map(([key, gio]) => ntItem(key, date, gio));
+      g.items.forEach(it => days[date].works.push(workLine(it)));
+      nt.push(g);
+    });
+  });
+  p.days = Object.values(days); p.nt = nt;
+  return true;
+}
+
+function computeTD(p) {
+  const i = p.info, today = todayISO(), warns = [], rows = [];
+  const W = (lvl, msg, fix) => warns.push({lvl, msg, fix});
+  const items = p.nt.flatMap(g => g.items.map(it => ({...it, g})));
+  // Thiếu thông tin
+  [['khoiCong', 'Ngày bắt đầu'], ['hoanThanh', 'Ngày hoàn thành'], ['gsCdt', 'Người ký của CĐT'], ['dvtc', 'Tên nhà thầu thi công'], ['qlNhatKy', 'Người ký của nhà thầu']]
+    .forEach(([k, l]) => { if (!i[k]) W('warn', `Chưa điền: ${l}.`); });
+  if (!i.soHD && !i.hopDong) W('warn', 'Chưa điền số hợp đồng (biên bản sẽ thiếu dòng căn cứ hợp đồng).');
+  if (i.tongThau && !i.gsTongThau) W('warn', 'Có Tổng thầu nhưng chưa điền người ký của Tổng thầu.');
+  if (items.some(x => x.kind === 'lm') && !i.nguoiTN) W('warn', 'Có biên bản lấy mẫu nhưng chưa điền người của đơn vị thí nghiệm.');
+  // Tiến độ từng giai đoạn
+  const plan = Array.isArray(p.plan) ? p.plan : null;
+  if (plan) plan.forEach(r => {
+    const st = stageBy(r.key); if (!st) return;
+    const its = items.filter(x => STAGE_OF[x.preset] === r.key);
+    const done = its.length ? its.map(x => x.ngay).sort().pop() : null;
+    let cls = 's-mu', txt = 'Chưa có biên bản';
+    if (!done) { if (r.kt < today) { cls = 's-err'; txt = `Quá hạn ${diffDays(r.kt, today)} ngày, chưa có biên bản`; W('err', `${st.ten}: quá hạn ${diffDays(r.kt, today)} ngày (kế hoạch xong ${vnDate(r.kt)}).`); } }
+    else {
+      const late = diffDays(r.kt, done);
+      if (late > 0) { cls = done > today ? 's-warn' : 's-err'; txt = (done > today ? 'Dự kiến chậm ' : 'Xong chậm ') + late + ' ngày'; W(done > today ? 'warn' : 'err', `${st.ten}: ${txt.toLowerCase()} (kế hoạch ${vnDate(r.kt)}, biên bản ${vnDate(done)}).`); }
+      else if (done > today) { txt = 'Theo kế hoạch (chưa tới ngày)'; }
+      else { cls = 's-ok'; txt = 'Xong đúng hạn'; }
+    }
+    rows.push({ten: st.ten, bd: r.bd, kt: r.kt, done, cls, txt});
+  });
+  // So với hợp đồng
+  const allDates = [...items.map(x => x.ngay), ...p.days.map(d => d.date)].filter(Boolean).sort();
+  const finish = allDates.length ? allDates[allDates.length - 1] : null;
+  const xong = items.some(x => x.preset === 'lap_tb');
+  if (i.hoanThanh) {
+    if (finish && finish > i.hoanThanh) W('err', `Hồ sơ kết thúc ngày ${vnDate(finish)}: chậm ${diffDays(i.hoanThanh, finish)} ngày so với hợp đồng (${vnDate(i.hoanThanh)}).`);
+    else if (!xong && today > i.hoanThanh) W('err', `Đã quá ngày hoàn thành theo hợp đồng (${vnDate(i.hoanThanh)}) ${diffDays(i.hoanThanh, today)} ngày mà chưa có biên bản nghiệm thu lắp đặt thiết bị.`);
+    else if (!xong && diffDays(today, i.hoanThanh) <= 7) W('warn', `Còn ${diffDays(today, i.hoanThanh)} ngày đến hạn hoàn thành theo hợp đồng.`);
+  }
+  // Khớp nhật ký ↔ nghiệm thu
+  items.forEach(it => {
+    const so = it.ten || '(chưa ghi tên)';
+    if (i.khoiCong && it.ngay < i.khoiCong) W('warn', `Biên bản "${so}" ngày ${vnDate(it.ngay)} trước ngày bắt đầu hợp đồng.`);
+    const d = p.days.find(x => x.date === it.ngay);
+    if (!d) W('warn', `Biên bản "${so}" ngày ${vnDate(it.ngay)} chưa có nhật ký ngày đó.`, {t:'day', it});
+    else if (!d.works.some(w => norm(w) === norm(workLine(it)))) W('warn', `Nhật ký ngày ${vnDate(it.ngay)} chưa ghi: "${workLine(it)}".`, {t:'line', it});
+  });
+  p.nt.forEach(g => {
+    const first = g.items.map(x => x.ngay).sort()[0];
+    if (first && g.ngay > first) W('warn', `Phiếu yêu cầu "${g.muc}" lập ngày ${vnDate(g.ngay)}, sau ngày nghiệm thu ${vnDate(first)}.`, {t:'ycnt', g, first});
+  });
+  if (i.khoiCong) { const n = p.days.filter(d => d.date < i.khoiCong).length; if (n) W('warn', `Có ${n} ngày nhật ký trước ngày bắt đầu hợp đồng.`); }
+  return {rows, warns, finish};
+}
+function fixTD(p) {
+  const {warns} = computeTD(p); let n = 0;
+  warns.filter(w => w.fix).forEach(({fix}) => {
+    if (fix.t === 'ycnt') { const g = p.nt.find(x => x.id === fix.g.id); if (g) { g.ngay = addDays(fix.first, -1); n++; } return; }
+    let d = p.days.find(x => x.date === fix.it.ngay);
+    if (!d) { d = blankDay(fix.it.ngay); d.weather = p.genWx || 'nang'; d.works = []; p.days.push(d); }
+    if (!d.works.some(w => norm(w) === norm(workLine(fix.it)))) { d.works = d.works.filter(Boolean); d.works.push(workLine(fix.it)); n++; }
+  });
+  return n;
+}
+
+function renderTdAlert() {
+  const el = $('#tdAlert'); if (!el) return;
+  const p = P(); const {warns} = computeTD(p);
+  const errs = warns.filter(w => w.lvl === 'err');
+  if (!p.info.khoiCong && !p.nt.length) { el.className = 'tdal'; return; }
+  if (errs.length) { el.className = 'tdal err'; el.textContent = `⛔ ${errs[0].msg}${warns.length > 1 ? ` (+${warns.length - 1} cảnh báo khác)` : ''} – bấm để xem`; }
+  else if (warns.length) { el.className = 'tdal warn'; el.textContent = `⚠ ${warns.length} điểm cần kiểm tra về tiến độ / hồ sơ – bấm để xem`; }
+  else { el.className = 'tdal ok'; el.textContent = '✅ Đúng tiến độ; nhật ký và hồ sơ nghiệm thu khớp nhau'; }
+}
+
+const HD_F1 = ['soHD', 'ngayHD', 'ten', 'goiThau', 'hangMuc', 'diaDiem', 'viTriTru', 'khoiCong', 'hoanThanh', 'hopDong'];
+const HD_F2 = ['cdt', 'cdtTat', 'gsCdt', 'cvGsCdt', 'tongThau', 'gsTongThau', 'cvGsTongThau', 'dvtc', 'qlNhatKy', 'cvQlNhatKy', 'ntDaiDien', 'giamDoc', 'dvTN', 'nguoiTN', 'cvTN'];
+function fieldHtml(i, k) {
+  const f = INFO_FIELDS.find(x => x[0] === k); const [, l, full, t] = f;
+  const ph = k === 'hopDong' ? hdText({...i, hopDong: ''}) : '';
+  return `<div class="${full || t === 'ta' ? 'full' : ''}"><label class="lbl">${l}</label>${t === 'ta'
+    ? `<textarea class="in" data-info="${k}" placeholder="${esc(ph)}">${esc(i[k])}</textarea>` : `<input class="in" data-info="${k}" type="${t || 'text'}" value="${esc(i[k])}">`}</div>`;
+}
+function openHd() {
+  const i = P().info;
+  $('#hdFields').innerHTML = `<div class="st2" style="margin-top:0">1. Hợp đồng</div><div class="fg">${HD_F1.map(k => fieldHtml(i, k)).join('')}</div>
+    <div class="st2">2. Thành phần ký</div><div class="fg">${HD_F2.map(k => fieldHtml(i, k)).join('')}</div>`;
+  renderHdPlan(); renderHdStatus(); show('#mHd');
+}
+function renderHdPlan() {
+  const p = P(), plan = ensurePlan(p);
+  $('#hdPlan').innerHTML = `<div class="st2"><span>3. Kế hoạch thi công (tự chia theo ngày hợp đồng – sửa được)</span>${plan ? '<button class="add" id="bReplan">↻ Chia lại theo ngày hợp đồng</button>' : ''}</div>`
+    + (!plan ? '<div class="empty">Điền <b>Ngày khởi công</b> và <b>Ngày hoàn thành</b> ở mục 1 để công cụ chia các giai đoạn.</div>'
+    : `<table class="td"><tr><th>Giai đoạn</th><th style="width:150px">Bắt đầu</th><th style="width:150px">Kết thúc</th><th style="width:70px">Số ngày</th></tr>
+      ${plan.map((r, k) => `<tr><td>${k + 1}. ${esc(stageBy(r.key).ten)}</td><td><input type="date" data-plan="${k}" data-f="bd" value="${r.bd}"></td><td><input type="date" data-plan="${k}" data-f="kt" value="${r.kt}"></td><td>${diffDays(r.bd, r.kt) + 1}</td></tr>`).join('')}</table>
+      <div class="row" style="margin-top:8px;font-size:13px"><span>Thời tiết ghi sẵn trong nhật ký:</span><select class="in" id="genWx" style="width:auto">${Object.entries(WX).map(([k, v]) => `<option value="${k}" ${(p.genWx || 'nang') === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+      <small class="s-mu">Giữa các giai đoạn (chờ kết quả thí nghiệm, bảo dưỡng bê tông…) không ghi nhật ký.</small>`);
+}
+function renderHdStatus() {
+  const p = P(), {rows, warns} = computeTD(p), nFix = warns.filter(w => w.fix).length;
+  $('#hdStatus').innerHTML = `<div class="st2"><span>4. Tiến độ & cảnh báo (hôm nay ${vnDate(todayISO())})</span>${nFix ? `<button class="add" id="bFixTd">🔧 Sửa tự động ${nFix} chỗ chưa khớp</button>` : ''}</div>`
+    + (rows.length ? `<table class="td"><tr><th>Giai đoạn</th><th>Kế hoạch xong</th><th>Biên bản cuối</th><th>Tình trạng</th></tr>
+      ${rows.map(r => `<tr><td>${esc(r.ten)}</td><td>${vnDate(r.kt)}</td><td>${r.done ? vnDate(r.done) : '—'}</td><td class="${r.cls}">${esc(r.txt)}</td></tr>`).join('')}</table>` : '')
+    + (warns.length ? `<ul class="wl">${warns.map(w => `<li class="${w.lvl === 'err' ? 's-err' : 's-warn'}">${w.lvl === 'err' ? '⛔' : '⚠'} ${esc(w.msg)}</li>`).join('')}</ul>`
+      : '<p class="s-ok" style="margin-top:8px">✅ Không có cảnh báo: đúng tiến độ, nhật ký và hồ sơ nghiệm thu khớp nhau.</p>');
+}
+$('#mHd').addEventListener('input', e => {
+  const el = e.target, p = P();
+  if (el.dataset.info) {
+    p.info[el.dataset.info] = el.value; save(); renderHead();
+    if (el.dataset.info === 'khoiCong' || el.dataset.info === 'hoanThanh') renderHdPlan();
+    if (['soHD', 'ngayHD', 'tongThau', 'cdt', 'dvtc'].includes(el.dataset.info)) { const h = $('#mHd [data-info="hopDong"]'); if (h) h.placeholder = hdText({...p.info, hopDong: ''}); }
+    renderHdStatus();
+  }
+});
+$('#mHd').addEventListener('change', e => {
+  const el = e.target, p = P();
+  if (el.dataset.plan) { if (!el.value) return; p.plan[+el.dataset.plan][el.dataset.f] = el.value; p.planAuto = false; save(); renderHdPlan(); renderHdStatus(); }
+  if (el.id === 'genWx') { p.genWx = el.value; save(); }
+});
+$('#mHd').addEventListener('click', e => {
+  const p = P();
+  if (e.target.id === 'bReplan') { p.planAuto = true; p.plan = null; ensurePlan(p); save(); renderHdPlan(); renderHdStatus(); }
+  if (e.target.id === 'bFixTd') { const n = fixTD(p); save(); renderHdStatus(); toast(`🔧 Đã sửa ${n} chỗ cho khớp.`); }
+});
+$('#bGen').onclick = () => {
+  const p = P();
+  if (!ensurePlan(p)) return toast('Điền Ngày khởi công và Ngày hoàn thành trước.');
+  if ((p.days.length || p.nt.length) && !confirm(`Công cụ sẽ THAY toàn bộ ${p.days.length} ngày nhật ký và ${p.nt.length} phiếu nghiệm thu hiện có của dự án này bằng bộ hồ sơ mới theo kế hoạch.\n\nNên bấm 💾 Sao lưu trước. Tiếp tục?`)) return;
+  generateAll(p); curDay = null; ntSel = {g: null, i: null}; save(true);
+  renderAll(); renderHdStatus();
+  toast(`✅ Đã lập ${p.days.length} ngày nhật ký và ${p.nt.reduce((a, g) => a + g.items.length, 0)} biên bản nghiệm thu.`, 4000);
+};
+$('#bHd').onclick = openHd;
+$('#tdAlert').onclick = openHd;
 
 renderAll();
 </script>
