@@ -482,7 +482,7 @@ const INFO_FIELDS = [
   ['cvQlNhatKy', 'Chức vụ người của nhà thầu (vd: Chỉ huy trưởng)'],
   ['maHS', 'Tiền tố số biên bản (vd: TênTrụ/CĐG)'],
   ['viTriTru', 'Vị trí trụ / cột (vd: Cột đo gió 120m - Vị trí M6)'],
-  ['viTri', 'Nơi nghiệm thu (để trống = phiếu yêu cầu tự ghi: Tại công trường xây dựng cột đo gió + tên dự án)', 1],
+  ['viTri', 'Nơi nghiệm thu (để trống = phiếu yêu cầu và biên bản tự ghi: Tại công trường xây dựng cột đo gió + tên dự án)', 1],
   ['noiKy', 'Nơi lập biên bản (ghi trước ngày, vd: tên tỉnh)'],
   ['soHD', 'Số hợp đồng'],
   ['ngayHD', 'Ngày ký hợp đồng', 0, 'date'],
@@ -1242,7 +1242,7 @@ function bbPage(p, g, it, num) {
     ${splitLines(it.doiTuong).map(s => `<p class="in">${esc(s)}</p>`).join('')}${lm ? '' : bangVT}
     <div class="nh">2. Thành phần trực tiếp tham gia nghiệm thu:</div>${thamGia}
     <div class="nh">3. Thời gian ${lm ? 'lấy mẫu' : 'nghiệm thu'}:</div>
-    <div class="row2" style="grid-template-columns:90px 1fr"><span>- Bắt đầu:</span><span>${esc(it.gio)}, ${dmy(it.ngay)}</span><span>- Kết thúc:</span><span>${esc(gioKT)}, ${dmy(it.ngay)}</span><span>- Tại:</span><span>${esc(i.viTri)}${i.viTriTru ? ' (' + esc(i.viTriTru) + ')' : ''}</span></div>
+    <div class="row2" style="grid-template-columns:90px 1fr"><span>- Bắt đầu:</span><span>${esc(it.gio)}, ${dmy(it.ngay)}</span><span>- Kết thúc:</span><span>${esc(gioKT)}, ${dmy(it.ngay)}</span><span>- Tại:</span><span>${esc(viTriYC(i).replace(/^tại\s+/i, '))}${i.viTriTru ? ' (' + esc(i.viTriTru) + ')' : ''}</span></div>
     ${lm ? `<div class="nh">4. Nội dung lấy mẫu:</div>${mauTbl}` : `<div class="nh">4. Nội dung kiểm tra:</div><div class="hi">4.1. Về tài liệu căn cứ nghiệm thu:</div>${canCu}
       <div class="hi">4.2. Nội dung nghiệm thu:</div>${checkTable(it)}
       <div class="hi" style="margin-top:6px">4.3. Các ý kiến khác (nếu có): <span style="font-weight:normal">${esc(it.ykKhac)}</span></div>`}
