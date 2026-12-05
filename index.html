@@ -1179,8 +1179,7 @@ function ycntPage(p, g, num) {
       <tr><td colspan="4" class="c">Căn cứ kết quả nghiệm thu nội bộ của nhà thầu</td></tr></table>
     <table class="t"><tr><th rowspan="2" style="width:7%">STT</th><th colspan="2">Đề nghị nghiệm thu</th><th rowspan="2">Nội dung và vị trí nghiệm thu</th><th colspan="3">Lĩnh vực nghiệm thu</th></tr>
       <tr><th style="width:9%">Giờ</th><th style="width:13%">Ngày</th><th style="width:8%">XD</th><th style="width:8%">Cơ khí</th><th style="width:8%">Điện</th></tr>${rows.join('')}</table>
-    <table class="t"><tr><td style="width:46%"><b>Mức độ yêu cầu:</b>${Object.entries(MUCDO).map(([k, v]) => `<div style="padding-left:40%">${box(g.mucDo === k)} ${v}</div>`).join('')}</td>
-      <td>- Lưu ý: Phiếu yêu cầu nghiệm thu được gửi trước 17h chiều ngày hôm trước.</td></tr></table>
+    <table class="t"><tr><td><b>Mức độ yêu cầu:</b>${Object.entries(MUCDO).map(([k, v]) => `<div style="padding-left:18%">${box(g.mucDo === k)} ${v}</div>`).join('')}</td></tr></table>
     <table class="t" style="table-layout:fixed"><tr><td style="width:13%"></td>${L.map(x => `<th style="width:${(87 / L.length).toFixed(2)}%">${x.role === 'ĐẠI DIỆN CĐT' ? 'ĐẠI DIỆN CĐT' : esc(up(x.org || x.role))}</th>`).join('')}</tr>
       <tr><td>Chức danh</td>${L.map(x => `<td class="c"><b>${esc(x.cd)}</b></td>`).join('')}</tr>
       <tr><td style="height:95px;vertical-align:middle">Chữ ký</td>${L.map(() => '<td></td>').join('')}</tr>
