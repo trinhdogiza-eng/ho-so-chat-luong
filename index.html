@@ -793,7 +793,7 @@ function textLines(t, min) {
 }
 const qtyLine = x => `<div class="ln"><span>- ${esc(x.name)}</span><span>${x.qty !== '' ? 'SL: ' + esc(x.qty) : ''}</span></div>`;
 function sigBlock(i) {
-  const cols = [['ĐD. CHỦ ĐẦU TƯ', i.gsCdt]];
+  const cols = [['CHỦ ĐẦU TƯ', i.gsCdt]];
   if (i.tongThau || i.gsTongThau) cols.push(['TỔNG THẦU', i.gsTongThau]);
   cols.push(['NHÀ THẦU THI CÔNG', i.qlNhatKy]);
   return `<div class="sig" style="grid-template-columns:repeat(${cols.length},1fr)">${cols.map(c => `<div>${c[0]}<i>(Ký và ghi rõ họ tên)</i><div class="n">${esc(c[1])}</div></div>`).join('')}</div>`;
@@ -1170,9 +1170,9 @@ function ntNumbers(p) {
   return num;
 }
 function parties(i) {
-  const L = [{role:'ĐẠI DIỆN CĐT', org: i.cdt, short: i.cdtTat || i.cdt || 'CHỦ ĐẦU TƯ', name: i.gsCdt, cv: i.cvGsCdt, cd: 'Đại diện ' + (i.cdtTat || 'CĐT')}];
-  if (i.tongThau || i.gsTongThau) L.push({role:'TỔNG THẦU', org: i.tongThau, short:'TỔNG THẦU', name: i.gsTongThau, cv: i.cvGsTongThau, cd:'Đại diện Tổng thầu'});
-  L.push({role:'NHÀ THẦU THI CÔNG', org: i.dvtc, short:'NHÀ THẦU THI CÔNG', name: i.ntDaiDien || i.qlNhatKy, cv: i.cvQlNhatKy, cd:'Đại diện Nhà thầu'});
+  const L = [{role:'ĐẠI DIỆN CĐT', org: i.cdt, short: i.cdtTat || i.cdt || 'CHỦ ĐẦU TƯ', name: i.gsCdt, cv: i.cvGsCdt, cd: i.cdtTat || 'Chủ đầu tư'}];
+  if (i.tongThau || i.gsTongThau) L.push({role:'TỔNG THẦU', org: i.tongThau, short:'TỔNG THẦU', name: i.gsTongThau, cv: i.cvGsTongThau, cd:'Tổng thầu'});
+  L.push({role:'NHÀ THẦU THI CÔNG', org: i.dvtc, short:'NHÀ THẦU THI CÔNG', name: i.ntDaiDien || i.qlNhatKy, cv: i.cvQlNhatKy, cd:'Nhà thầu'});
   return L;
 }
 const head3 = i => { const L = parties(i); return `<table class="t hd"><tr>${L.map(x => `<td>${x.role}</td>`).join('')}</tr><tr>${L.map(x => `<td style="height:3.2em"><b>${esc(up(x.org))}</b></td>`).join('')}</tr></table>`; };
@@ -1238,8 +1238,8 @@ function bbPage(p, g, it, num) {
     ${it.bangVT.filter(r => r.ten).map((r, k) => `<tr><td class="c">${k + 1}</td><td>${esc(r.ten)}</td><td class="c">${esc(r.dv)}</td><td class="c">${esc(r.sl)}</td></tr>`).join('')}</table>` : '';
   const mauTbl = `<table class="t"><tr><th style="width:7%">STT</th><th>Loại vật liệu</th><th>Tên cơ sở và địa chỉ NSX, NK</th><th style="width:10%">Đơn vị tính</th><th style="width:10%">Lượng mẫu</th><th style="width:14%">Ngày sản xuất, số lô (nếu có)</th><th style="width:9%">Ghi chú</th></tr>
     ${it.mau.filter(r => r.loai).map((r, k) => `<tr><td class="c">${k + 1}</td><td>${esc(r.loai)}</td><td>${esc(r.coSo)}</td><td class="c">${esc(r.dv)}</td><td class="c">${esc(r.sl)}</td><td>${esc(r.ngaySX)}</td><td>${esc(r.gc)}</td></tr>`).join('')}</table>`;
-  const sigs = L.map(x => ({t: 'ĐD. ' + esc(up(x.short)), name: x.name}));
-  if (lm) sigs.splice(L.length - 1, 0, {t:'ĐD. ĐƠN VỊ THÍ NGHIỆM', name: i.nguoiTN});
+  const sigs = L.map(x => ({t: esc(up(x.short)), name: x.name}));
+  if (lm) sigs.splice(L.length - 1, 0, {t:'ĐƠN VỊ THÍ NGHIỆM', name: i.nguoiTN});
   let html = `<div class="page nt">${quocHieu2}
     <div class="noi">${esc(i.noiKy ? i.noiKy + ', ' : '')}${dmy(it.ngay)}</div>
     <div class="soBB">BIÊN BẢN SỐ: ${esc(num.get(it.id))}</div>
@@ -1262,7 +1262,7 @@ function bbPage(p, g, it, num) {
       <table class="t"><tr><th rowspan="2" style="width:7%">TT</th><th rowspan="2">Nội dung</th><th rowspan="2" style="width:10%">Đơn vị</th><th rowspan="2" style="width:10%">Số lượng</th><th colspan="2">Check list</th><th rowspan="2" style="width:20%">Ghi chú</th></tr>
       <tr><th style="width:7%">Đạt</th><th style="width:8%">Không đạt</th></tr>
       ${plRows(it.phuLuc.rows)}</table>
-      ${sigRow(L.map(x => ({t: 'ĐD. ' + esc(up(x.short)), name: x.name})))}</div>`;
+      ${sigRow(L.map(x => ({t: esc(up(x.short)), name: x.name})))}</div>`;
   }
   return html;
 }
