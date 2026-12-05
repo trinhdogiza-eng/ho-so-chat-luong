@@ -420,6 +420,7 @@ ul.wl{margin:6px 0 0;padding-left:18px;font-size:13px}ul.wl li{margin:3px 0}
         <li>Bấm <b>📑 Hợp đồng & Tiến độ</b>, điền số và ngày hợp đồng, ngày khởi công, ngày hoàn thành, người ký của các bên.</li>
         <li>Chọn <b>Loại cột</b>: <b>móng bê tông</b> (trình tự hồ sơ cột The Light: vật tư, lấy mẫu, móng bê tông…) hoặc <b>móng thép</b> (trình tự hồ sơ cột Phakao: khảo sát, mở đường, móng thép lắp ghép, lắp cột, lắp thiết bị; có phụ lục vật tư móng thép, cột thép). Công cụ tự chia các giai đoạn theo thời gian hợp đồng; anh sửa ngày từng giai đoạn nếu cần.</li>
         <li>Bấm <b>⚙ Tự lập nhật ký + hồ sơ nghiệm thu</b>: công cụ ghi nhật ký từng ngày và tạo phiếu, biên bản nghiệm thu cùng ngày. Ngày nào có nghiệm thu thì nhật ký ngày đó ghi việc nghiệm thu, nên hai bộ khớp nhau. <b>Lưu ý: việc này thay toàn bộ nhật ký và biên bản cũ của dự án – nên sao lưu trước.</b></li>
+        <li><b>Ngày mưa:</b> ở mục 3 nhập số ngày mưa rồi bấm <b>Tự xếp ngày mưa</b>. Công cụ chỉ cho tối đa số ngày dư (thời gian chờ giữa các giai đoạn), dồn các giai đoạn lại nên công trình vẫn xong đúng hạn hợp đồng. Ngày mưa được ghi nhật ký "Thời tiết mưa, ảnh hưởng đến tiến độ…", kèm ý kiến nhà thầu; khung ghi chú cho biết mưa ngày nào, vẫn kịp hạn hay không. Có thể sửa số ngày mưa từng giai đoạn trong bảng.</li>
         <li>Sau đó anh sửa lại ngày giờ cho đúng thực tế. Dòng cảnh báo dưới tên dự án báo khi chậm so với kế hoạch hoặc hợp đồng, khi biên bản không có nhật ký ngày đó, hoặc khi thiếu người ký. Bấm <b>🔧 Sửa tự động</b> để ghi bổ sung cho khớp.</li>
       </ul>
       <h4>Giữ dữ liệu an toàn</h4>
@@ -1478,6 +1479,7 @@ const STAGES_THEP = [
    nt:[{sec:'B', muc:'Nghiệm thu căng cáp néo, lắp đặt tiếp địa sau khi lắp dựng cột thép', day:0, items:[['cang_cap', '08h30'], ['tiep_dia', '14h00']]},
        {sec:'B', muc:'Nghiệm thu lắp đặt thiết bị đo gió', day:-1, items:[['lap_tb', '14h30']]}]},
 ];
+const MUA_TEN = {ks:'khảo sát mặt bằng', duong:'mở đường tiếp cận cột đo gió', vtmong:'vận chuyển vật tư phần móng', vttd:'vận chuyển vật tư, phát quang mặt bằng', mong:'thi công móng', cot:'lắp dựng cột thép', tb:'lắp đặt thiết bị đo gió'};
 const LOAI_MONG = {betong:'Móng bê tông (theo hồ sơ cột The Light)', thep:'Móng thép (theo hồ sơ cột Phakao)'};
 const SS = p => p && p.loaiMong === 'thep' ? STAGES_THEP : STAGES;
 const stageBy = (p, k) => SS(p).find(s => s.key === k);
@@ -1485,36 +1487,89 @@ const stageOfMap = p => { const m = {}; SS(p).forEach(s => s.nt.forEach(n => n.i
 const workLine = it => it.kind === 'lm' || /^nghiệm thu/i.test(it.ten) ? it.ten : 'Nghiệm thu ' + lcFirst(it.ten);
 const norm = s => String(s || '').toLocaleLowerCase('vi').replace(/\s+/g, ' ').trim();
 
-function splitPlan(p) {
+// Số ngày làm việc của từng giai đoạn (chưa tính mưa), theo tỷ lệ thời gian hợp đồng
+function baseWork(p) {
   const i = p.info;
   if (!i.khoiCong || !i.hoanThanh || i.hoanThanh < i.khoiCong) return null;
-  const T = diffDays(i.khoiCong, i.hoanThanh); let prev = -1;
-  return SS(p).map(st => {
-    let s = Math.round(st.f[0] * T), e = Math.round(st.f[1] * T);
-    if (s <= prev) s = prev + 1;
-    if (e - s + 1 < st.min) e = s + st.min - 1;
-    prev = e; return {key: st.key, bd: addDays(i.khoiCong, s), kt: addDays(i.khoiCong, e)};
-  });
+  const T = diffDays(i.khoiCong, i.hoanThanh);
+  return {T, rows: SS(p).map(st => { const a = Math.round(st.f[0] * T), b = Math.round(st.f[1] * T); return {st, a, w: Math.max(st.min, b - a + 1)}; })};
+}
+// Số ngày còn dư (thời gian chờ giữa các giai đoạn) – dùng để xếp ngày mưa mà không chậm hợp đồng
+function slackOf(p) { const b = baseWork(p); return b ? b.T + 1 - b.rows.reduce((a, r) => a + r.w, 0) : 0; }
+const rainTotal = p => Object.values(p.rain || {}).reduce((a, x) => a + (+x || 0), 0);
+// Xếp lịch: giữ vị trí theo tỷ lệ; khi có ngày mưa thì dồn các giai đoạn vào thời gian chờ để vẫn xong đúng hạn
+function splitPlan(p) {
+  const b = baseWork(p); if (!b) return null;
+  const rain = p.rain || {};
+  const rows = b.rows.map(r => { const m = Math.max(0, +rain[r.st.key] || 0); return {key: r.st.key, s: r.a, L: r.w + m, mua: m}; });
+  let prev = -1; rows.forEach(r => { if (r.s <= prev) r.s = prev + 1; prev = r.s + r.L - 1; });
+  let lim = b.T; for (let k = rows.length - 1; k >= 0; k--) { const r = rows[k]; if (r.s + r.L - 1 > lim) r.s = lim - r.L + 1; lim = r.s - 1; }
+  if (rows[0].s < 0) { let s = 0; rows.forEach(r => { r.s = s; s += r.L; }); }   // không đủ chỗ: xếp sát nhau (sẽ có cảnh báo vượt hạn)
+  return rows.map(r => ({key: r.key, bd: addDays(p.info.khoiCong, r.s), kt: addDays(p.info.khoiCong, r.s + r.L - 1), mua: r.mua}));
+}
+// Tự chia N ngày mưa cho các giai đoạn thi công ngoài trời (tỷ lệ theo số ngày làm), không vượt số ngày dư
+function autoRain(p, N) {
+  const b = baseWork(p); if (!b) return 0;
+  N = Math.max(0, Math.min(N, slackOf(p)));
+  const el = b.rows.filter(r => r.w >= 2), sumW = el.reduce((a, r) => a + r.w, 0), rain = {};
+  if (!el.length || !N) { p.rain = {}; return 0; }
+  const share = el.map(r => ({k: r.st.key, w: r.w, x: N * r.w / sumW}));
+  share.forEach(s => rain[s.k] = Math.min(s.w, Math.floor(s.x)));
+  let left = N - Object.values(rain).reduce((a, x) => a + x, 0);
+  share.sort((a, b2) => (b2.x % 1) - (a.x % 1) || b2.w - a.w);
+  for (let k = 0; left > 0 && k < share.length * 3; k++) { const s = share[k % share.length]; if (rain[s.k] < s.w) { rain[s.k]++; left--; } }
+  p.rain = rain; return N - left;
 }
 function ensurePlan(p) {
   if (p.planAuto !== false || !Array.isArray(p.plan)) { const pl = splitPlan(p); if (pl) { p.plan = pl; if (p.planAuto === undefined) p.planAuto = true; } }
+  if (Array.isArray(p.plan)) p.plan.forEach(r => r.mua = Math.max(0, +(p.rain || {})[r.key] || 0));
   return Array.isArray(p.plan) ? p.plan : null;
+}
+// Lịch trong một giai đoạn: ngày làm việc và ngày mưa (mưa chia thành từng đợt ≤ 3 ngày, xen giữa các ngày làm)
+function stageSeq(r) {
+  const n = Math.max(1, diffDays(r.bd, r.kt) + 1), m = Math.min(+r.mua || 0, n - 1), w = n - m;
+  const B = Math.ceil(m / 3), blocks = [];
+  for (let b = 0; b < B; b++) blocks.push({size: Math.floor(m / B) + (b < m % B ? 1 : 0), pos: w >= 2 ? Math.min(w - 1, Math.max(1, Math.round((b + 1) * w / (B + 1)))) : 0});
+  const work = [], rain = []; let off = 0;
+  for (let k = 0; k < w; k++) {
+    blocks.filter(x => x.pos === k).forEach(x => { for (let j = 0; j < x.size; j++) rain.push({date: addDays(r.bd, off++), k}); });
+    work.push(addDays(r.bd, off++));
+  }
+  return {work, rain, w};
+}
+const rangeText = ds => { const out = []; ds.forEach(d => { const l = out[out.length - 1]; if (l && addDays(l[1], 1) === d) l[1] = d; else out.push([d, d]); });
+  return out.map(([a, b]) => a === b ? vnDate(a).slice(0, 5) : `${vnDate(a).slice(0, 5)}–${vnDate(b).slice(0, 5)}`).join(', '); };
+function rainNote(p) {
+  const plan = ensurePlan(p), N = rainTotal(p); if (!plan || !N) return '';
+  const parts = plan.filter(r => r.mua > 0).map(r => `${rangeText(stageSeq(r).rain.map(x => x.date))} (${MUA_TEN[r.key] || lcFirst((stageBy(p, r.key) || {ten: ''}).ten)})`);
+  const end = plan[plan.length - 1].kt, ht = p.info.hoanThanh, du = diffDays(end, ht);
+  return `🌧 Ghi ${N} ngày mưa vào nhật ký: ${parts.join('; ')}. ` + (du >= 0
+    ? `Các giai đoạn được dồn vào thời gian chờ nên công trình vẫn xong ngày ${vnDate(end)}, kịp hạn hợp đồng ${vnDate(ht)}${du ? ` (còn dư ${du} ngày)` : ''}.`
+    : `⛔ Kế hoạch xong ngày ${vnDate(end)}, vượt hạn hợp đồng ${-du} ngày – hãy giảm số ngày mưa.`);
 }
 
 function generateAll(p) {
   const plan = ensurePlan(p); if (!plan) return false;
   const wx = p.genWx || 'nang', days = {}, nt = [];
   plan.forEach(r => {
-    const st = stageBy(p, r.key), n = Math.max(1, diffDays(r.bd, r.kt) + 1); if (!st) return;
-    for (let k = 0; k < n; k++) {
-      const date = addDays(r.bd, k), d = days[date] || blankDay(date);
-      const c = st.day ? st.day(k, n, p.info) : {w: st.works(k, n), eq: [[st.eq, st.eqQ]], lab: [['Công nhân', st.cn]]};
-      d.weather = wx; d.works = [...(days[date] ? d.works : []), ...c.w];
-      d.equips = c.eq.map(([name, q]) => ({name, qty: String(q)})); d.labors = c.lab.map(([name, q]) => ({name, qty: String(q)}));
+    const st = stageBy(p, r.key); if (!st) return;
+    const seq = stageSeq(r), n = seq.w;
+    const content = k => st.day ? st.day(k, n, p.info) : {w: st.works(k, n), eq: [[st.eq, st.eqQ]], lab: [['Công nhân', st.cn]]};
+    const put = (d, c) => { d.equips = c.eq.map(([name, q]) => ({name, qty: String(q)})); d.labors = c.lab.map(([name, q]) => ({name, qty: String(q)})); };
+    seq.work.forEach((date, k) => {
+      const d = days[date] || blankDay(date), c = content(k);
+      d.weather = wx; d.works = [...(days[date] ? d.works : []), ...c.w]; put(d, c);
       days[date] = d;
-    }
+    });
+    seq.rain.forEach(({date, k}) => {   // ngày mưa: tạm dừng thi công, ghi rõ lý do trong nhật ký
+      const d = days[date] || blankDay(date);
+      d.weather = 'mua'; d.works = [`Thời tiết mưa, ảnh hưởng đến tiến độ ${MUA_TEN[st.key] || lcFirst(st.ten)}`, 'Tạm dừng thi công, che chắn bảo vệ vật tư, thiết bị'];
+      put(d, content(Math.min(k, n - 1)));
+      d.ykNt = 'Tạm dừng thi công do trời mưa, đảm bảo an toàn lao động; nhà thầu bố trí nhân lực, thiết bị bù tiến độ, đảm bảo hoàn thành đúng thời hạn hợp đồng.';
+      days[date] = d;
+    });
     st.nt.forEach(def => {
-      const idx = def.day === 'last' ? n - 1 : def.day < 0 ? Math.max(0, n + def.day) : Math.min(def.day, n - 1), date = addDays(r.bd, idx);
+      const idx = def.day === 'last' ? n - 1 : def.day < 0 ? Math.max(0, n + def.day) : Math.min(def.day, n - 1), date = seq.work[idx];
       const g = ntGroup(def.sec, addDays(date, -1), def.muc);
       g.items = def.items.map(([key, gio]) => ntItem(key, date, gio));
       g.items.forEach(it => days[date].works.push(workLine(it)));
@@ -1563,6 +1618,7 @@ function computeTD(p) {
     rows.push({ten: st.ten, bd: r.bd, kt: r.kt, done, cls, txt});
   });
   // So với hợp đồng
+  if (plan && i.hoanThanh && plan[plan.length - 1].kt > i.hoanThanh) W('err', `Kế hoạch thi công${rainTotal(p) ? ` (kể cả ${rainTotal(p)} ngày mưa)` : ''} kết thúc ${vnDate(plan[plan.length - 1].kt)}, vượt hạn hợp đồng ${diffDays(i.hoanThanh, plan[plan.length - 1].kt)} ngày.`);
   const allDates = [...items.map(x => x.ngay), ...p.days.map(d => d.date)].filter(Boolean).sort();
   const finish = allDates.length ? allDates[allDates.length - 1] : null;
   const xong = items.some(x => x.preset === 'lap_tb');
@@ -1626,8 +1682,11 @@ function renderHdPlan() {
   $('#hdPlan').innerHTML = `<div class="st2"><span>3. Kế hoạch thi công (tự chia theo ngày hợp đồng – sửa được)</span>${plan ? '<button class="add" id="bReplan">↻ Chia lại theo ngày hợp đồng</button>' : ''}</div>`
     + `<div class="row" style="font-size:13px"><b>Loại cột:</b><select class="in" id="loaiMong" style="width:auto">${Object.entries(LOAI_MONG).map(([k, v]) => `<option value="${k}" ${(p.loaiMong || 'betong') === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>`
     + (!plan ? '<div class="empty">Điền <b>Ngày khởi công</b> và <b>Ngày hoàn thành</b> ở mục 1 để công cụ chia các giai đoạn.</div>'
-    : `<table class="td"><tr><th>Giai đoạn</th><th style="width:150px">Bắt đầu</th><th style="width:150px">Kết thúc</th><th style="width:70px">Số ngày</th></tr>
-      ${plan.map((r, k) => `<tr><td>${k + 1}. ${esc((stageBy(p, r.key) || {ten: r.key}).ten)}</td><td><input type="date" data-plan="${k}" data-f="bd" value="${r.bd}"></td><td><input type="date" data-plan="${k}" data-f="kt" value="${r.kt}"></td><td>${diffDays(r.bd, r.kt) + 1}</td></tr>`).join('')}</table>
+    : `<div class="row" style="font-size:13px;flex-wrap:wrap"><span>🌧 Số ngày mưa ghi vào nhật ký:</span><input class="in" type="number" min="0" id="rainN" value="${rainTotal(p) || Math.min(slackOf(p), Math.max(1, Math.round(SS(p).length * 2)))}" style="width:70px">
+        <button class="btn sm" id="bRain">Tự xếp ngày mưa</button>${rainTotal(p) ? '<button class="btn sm" id="bRain0">Bỏ ngày mưa</button>' : ''}<small class="s-mu">Tối đa ${slackOf(p)} ngày để không chậm hợp đồng</small></div>
+      <table class="td"><tr><th>Giai đoạn</th><th style="width:140px">Bắt đầu</th><th style="width:140px">Kết thúc</th><th style="width:62px">Ngày làm</th><th style="width:76px">Ngày mưa</th></tr>
+      ${plan.map((r, k) => `<tr><td>${k + 1}. ${esc((stageBy(p, r.key) || {ten: r.key}).ten)}</td><td><input type="date" data-plan="${k}" data-f="bd" value="${r.bd}"></td><td><input type="date" data-plan="${k}" data-f="kt" value="${r.kt}"></td><td>${diffDays(r.bd, r.kt) + 1 - (r.mua || 0)}</td><td><input type="number" min="0" data-rain="${r.key}" value="${r.mua || 0}" style="width:56px"></td></tr>`).join('')}</table>
+      ${rainTotal(p) ? `<div class="note" style="margin:8px 0 0">${esc(rainNote(p))}</div>` : ''}
       <div class="row" style="margin-top:8px;font-size:13px"><span>Thời tiết ghi sẵn trong nhật ký:</span><select class="in" id="genWx" style="width:auto">${Object.entries(WX).map(([k, v]) => `<option value="${k}" ${(p.genWx || 'nang') === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
       <small class="s-mu">Giữa các giai đoạn (chờ kết quả thí nghiệm, bảo dưỡng bê tông…) không ghi nhật ký.</small>`);
 }
@@ -1651,12 +1710,24 @@ $('#mHd').addEventListener('input', e => {
 $('#mHd').addEventListener('change', e => {
   const el = e.target, p = P();
   if (el.dataset.plan) { if (!el.value) return; p.plan[+el.dataset.plan][el.dataset.f] = el.value; p.planAuto = false; save(); renderHdPlan(); renderHdStatus(); }
+  if (el.dataset.rain) {
+    const k = el.dataset.rain, v = Math.max(0, parseInt(el.value) || 0), old = +(p.rain || {})[k] || 0;
+    p.rain = {...(p.rain || {}), [k]: v};
+    if (p.planAuto === false) { const r = p.plan.find(x => x.key === k); if (r) r.kt = addDays(r.kt, v - old); }
+    save(); renderHdPlan(); renderHdStatus();
+  }
   if (el.id === 'genWx') { p.genWx = el.value; save(); }
   if (el.id === 'loaiMong') { p.loaiMong = el.value; p.planAuto = true; p.plan = null; ensurePlan(p); save(); renderHdPlan(); renderHdStatus(); }
 });
 $('#mHd').addEventListener('click', e => {
   const p = P();
   if (e.target.id === 'bReplan') { p.planAuto = true; p.plan = null; ensurePlan(p); save(); renderHdPlan(); renderHdStatus(); }
+  if (e.target.id === 'bRain') {
+    const want = Math.max(0, parseInt($('#rainN').value) || 0), got = autoRain(p, want);
+    p.planAuto = true; p.plan = null; ensurePlan(p); save(); renderHdPlan(); renderHdStatus();
+    toast(got < want ? `🌧 Chỉ xếp được ${got} ngày mưa (tối đa để không chậm hợp đồng).` : `🌧 Đã xếp ${got} ngày mưa. Bấm ⚙ Tự lập để ghi vào nhật ký.`, 4000);
+  }
+  if (e.target.id === 'bRain0') { p.rain = {}; p.planAuto = true; p.plan = null; ensurePlan(p); save(); renderHdPlan(); renderHdStatus(); }
   if (e.target.id === 'bFixTd') { const n = fixTD(p); save(); renderHdStatus(); toast(`🔧 Đã sửa ${n} chỗ cho khớp.`); }
 });
 $('#bGen').onclick = () => {
@@ -1665,7 +1736,8 @@ $('#bGen').onclick = () => {
   if ((p.days.length || p.nt.length) && !confirm(`Công cụ sẽ THAY toàn bộ ${p.days.length} ngày nhật ký và ${p.nt.length} phiếu nghiệm thu hiện có của dự án này bằng bộ hồ sơ mới theo kế hoạch.\n\nNên bấm 💾 Sao lưu trước. Tiếp tục?`)) return;
   generateAll(p); curDay = null; ntSel = {g: null, i: null}; save(true);
   renderAll(); renderHdStatus();
-  toast(`✅ Đã lập ${p.days.length} ngày nhật ký và ${p.nt.reduce((a, g) => a + g.items.length, 0)} biên bản nghiệm thu.`, 4000);
+  renderHdPlan();
+  toast(`✅ Đã lập ${p.days.length} ngày nhật ký (${p.days.filter(d => d.weather === 'mua').length} ngày mưa) và ${p.nt.reduce((a, g) => a + g.items.length, 0)} biên bản nghiệm thu.`, 4500);
 };
 $('#bHd').onclick = openHd;
 $('#tdAlert').onclick = openHd;
