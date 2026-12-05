@@ -482,7 +482,7 @@ const INFO_FIELDS = [
   ['cvQlNhatKy', 'Chức vụ người của nhà thầu (vd: Chỉ huy trưởng)'],
   ['maHS', 'Tiền tố số biên bản (vd: TênTrụ/CĐG)'],
   ['viTriTru', 'Vị trí trụ / cột (vd: Cột đo gió 120m - Vị trí M6)'],
-  ['viTri', 'Nơi nghiệm thu (vd: Tại công trường xây dựng cột đo gió…)', 1],
+  ['viTri', 'Nơi nghiệm thu (để trống = phiếu yêu cầu tự ghi: Tại công trường xây dựng cột đo gió + tên dự án)', 1],
   ['noiKy', 'Nơi lập biên bản (ghi trước ngày, vd: tên tỉnh)'],
   ['soHD', 'Số hợp đồng'],
   ['ngayHD', 'Ngày ký hợp đồng', 0, 'date'],
@@ -1139,6 +1139,12 @@ const dmy = iso => { if (!iso) return 'ngày … tháng … năm ……'; const 
 const plusHour = g => { const m = String(g || '').match(/^(\d{1,2})h(\d{2})?$/i); return m ? `${pad2((+m[1] + 1) % 24)}h${m[2] || '00'}` : ''; };
 const splitLines = t => String(t || '').split('\n').map(s => s.trim()).filter(Boolean);
 const hangMucNT = i => i.goiThau || i.hangMuc || '';
+// Vị trí trong phiếu yêu cầu: nếu chưa nhập "Nơi nghiệm thu" thì tự ghi theo tên dự án đã nhập
+const viTriYC = i => {
+  if (i.viTri) return i.viTri;
+  const ten = String(i.ten || i.viTriTru || '').trim().replace(/^(dự án|công trình)\s+/i, '').replace(/^(xây dựng\s+)?(cột|trụ) đo gió\s*/i, '');
+  return ten ? `Tại công trường xây dựng cột đo gió ${ten}` : '';
+};
 const itemKey = it => it.ngay + ' ' + (String(it.gio || '').padStart(5, '0'));
 function ntSorted(p) {
   const gs = [...p.nt].sort((a, b) => a.sec.localeCompare(b.sec) || a.ngay.localeCompare(b.ngay));
@@ -1175,11 +1181,12 @@ function ycntPage(p, g, num) {
       <tr><td class="k">Dự án:</td><td colspan="3">${esc(up(i.ten))}</td></tr>
       <tr><td class="k">Hạng mục:</td><td colspan="3">${esc(hangMucNT(i))}</td></tr>
       <tr><td class="k">Mục:</td><td colspan="3">${esc(g.muc)}</td></tr>
-      <tr><td class="k">Vị trí:</td><td colspan="3">${esc(i.viTri)}</td></tr>
+      <tr><td class="k">Vị trí:</td><td colspan="3">${esc(viTriYC(i))}</td></tr>
       <tr><td colspan="4" class="c">Căn cứ kết quả nghiệm thu nội bộ của nhà thầu</td></tr></table>
     <table class="t"><tr><th rowspan="2" style="width:7%">STT</th><th colspan="2">Đề nghị nghiệm thu</th><th rowspan="2">Nội dung và vị trí nghiệm thu</th><th colspan="3">Lĩnh vực nghiệm thu</th></tr>
       <tr><th style="width:9%">Giờ</th><th style="width:13%">Ngày</th><th style="width:8%">XD</th><th style="width:8%">Cơ khí</th><th style="width:8%">Điện</th></tr>${rows.join('')}</table>
-    <table class="t"><tr><td><b>Mức độ yêu cầu:</b>${Object.entries(MUCDO).map(([k, v]) => `<div style="padding-left:18%">${box(g.mucDo === k)} ${v}</div>`).join('')}</td></tr></table>
+    <table class="t"><tr><td style="width:46%"><b>Mức độ yêu cầu:</b>${Object.entries(MUCDO).map(([k, v]) => `<div style="padding-left:40%">${box(g.mucDo === k)} ${v}</div>`).join('')}</td>
+      <td>- Lưu ý: Phiếu yêu cầu nghiệm thu được gửi trước 17h chiều ngày hôm trước.</td></tr></table>
     <table class="t" style="table-layout:fixed"><tr><td style="width:13%"></td>${L.map(x => `<th style="width:${(87 / L.length).toFixed(2)}%">${x.role === 'ĐẠI DIỆN CĐT' ? 'ĐẠI DIỆN CĐT' : esc(up(x.org || x.role))}</th>`).join('')}</tr>
       <tr><td>Chức danh</td>${L.map(x => `<td class="c"><b>${esc(x.cd)}</b></td>`).join('')}</tr>
       <tr><td style="height:95px;vertical-align:middle">Chữ ký</td>${L.map(() => '<td></td>').join('')}</tr>
