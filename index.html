@@ -187,6 +187,7 @@ body:not(.tab-nt) .nt-only{display:none!important}
   #printArea{display:block}
   #printArea .page{max-width:none;padding:6mm 10mm;break-after:page;box-shadow:none}
   #printArea .page:last-child{break-after:auto}
+  #printArea tr{break-inside:avoid}
   #printArea .page.cover{min-height:268mm}
 }
 
@@ -417,7 +418,7 @@ ul.wl{margin:6px 0 0;padding-left:18px;font-size:13px}ul.wl li{margin:3px 0}
       <h4>Tự lập cả bộ hồ sơ theo hợp đồng & cảnh báo tiến độ</h4>
       <ul>
         <li>Bấm <b>📑 Hợp đồng & Tiến độ</b>, điền số và ngày hợp đồng, ngày khởi công, ngày hoàn thành, người ký của các bên.</li>
-        <li>Công cụ tự chia 5 giai đoạn thi công cột đo gió theo thời gian hợp đồng; anh sửa ngày từng giai đoạn nếu cần.</li>
+        <li>Chọn <b>Loại cột</b>: <b>móng bê tông</b> (trình tự hồ sơ cột The Light: vật tư, lấy mẫu, móng bê tông…) hoặc <b>móng thép</b> (trình tự hồ sơ cột Phakao: khảo sát, mở đường, móng thép lắp ghép, lắp cột, lắp thiết bị; có phụ lục vật tư móng thép, cột thép). Công cụ tự chia các giai đoạn theo thời gian hợp đồng; anh sửa ngày từng giai đoạn nếu cần.</li>
         <li>Bấm <b>⚙ Tự lập nhật ký + hồ sơ nghiệm thu</b>: công cụ ghi nhật ký từng ngày và tạo phiếu, biên bản nghiệm thu cùng ngày. Ngày nào có nghiệm thu thì nhật ký ngày đó ghi việc nghiệm thu, nên hai bộ khớp nhau. <b>Lưu ý: việc này thay toàn bộ nhật ký và biên bản cũ của dự án – nên sao lưu trước.</b></li>
         <li>Sau đó anh sửa lại ngày giờ cho đúng thực tế. Dòng cảnh báo dưới tên dự án báo khi chậm so với kế hoạch hoặc hợp đồng, khi biên bản không có nhật ký ngày đó, hoặc khi thiếu người ký. Bấm <b>🔧 Sửa tự động</b> để ghi bổ sung cho khớp.</li>
       </ul>
@@ -513,6 +514,15 @@ const COT6 = [...KT4, ['Chiều dày', 'Bằng mắt và thước đo'], ['Lớp
 const DAO4 = [['Vị trí', 'Dùng máy'], ['Cao độ', 'Bằng mắt và thước 5m'], ['Kích thước', 'Dùng thước sắt 5m đo'], ['Chống đỡ', 'Bằng mắt']];
 const LAP3 = [['Chiều dày', 'Bằng mắt và thước 5m'], ['Cao độ', 'Bằng mắt và thước 5m'], ['Kích thước', 'Dùng thước sắt 5m đo']];
 const KTTT = 'Kiểm tra trực tiếp tại công trường bằng cách quan sát bằng mắt';
+const TCVN_THEP = ['TCVN 4447:2012 (công tác đất, quy phạm thi công và nghiệm thu)', 'TCVN 9361:2012 (công tác nền móng - thi công và nghiệm thu)', 'TCVN 5575:2024 (thiết kế kết cấu thép)', 'TCVN 2737:2023 (thi công và nghiệm thu kết cấu thép)'].join('\n');
+const PL_ = rows => rows.map(([tt, nd, dv, sl]) => ({tt, nd, dv: dv || '', sl: sl || '', gc: ''}));
+// Bảng kiểm móng thép (móng chính / móng neo): đào – cấu kiện – lắp ghép – lấp đất
+function neoCheck(ten, tenHoa) {
+  return [...G_('Đào đất hố ' + tenHoa, DAO4),
+    ...G_('Cấu kiện ' + ten, [['Chủng loại', 'Bằng mắt'], ['Vị trí, hình dáng', 'Bằng mắt'], ['Số lượng, kích thước', KTTT], ['Mối hàn', 'Bằng mắt'], ['Mạ kẽm', KTTT], ['Nhãn mác', 'Bằng mắt'], ['Chứng chỉ xuất xưởng (CO, CQ)', 'Bằng mắt']]),
+    ...G_('Lắp ghép cấu kiện ' + ten.charAt(0).toLowerCase() + ten.slice(1), [['Chủng loại', 'Bằng kết quả thí nghiệm'], ['Vị trí, hình dáng', 'Bằng mắt'], ['Số lượng, kích thước', KTTT], ['Vị trí lắp đặt theo bản vẽ thiết kế', KTTT], ['Liên kết bu lông', 'Bằng mắt'], ['Độ phẳng, độ nghiêng', 'Bằng mắt và thước 5m'], ['Chống rỉ và bảo vệ', 'Bằng mắt']]),
+    ...G_('Lấp đất hố ' + tenHoa, LAP3)];
+}
 const NT_PRESETS = {
   trong:      {sec:'B', kind:'nt', label:'Biên bản nghiệm thu trống', ten:'', lv:{xd:1}, pp:{qs:1, dl:1}, check:S_([''])},
   trong_lm:   {sec:'A', kind:'lm', label:'Biên bản lấy mẫu trống', ten:'Lấy mẫu vật liệu', lv:{xd:1}, mau:MAU_([['', '']])},
@@ -568,6 +578,34 @@ const NT_PRESETS = {
   lap_tb:     {sec:'B', kind:'nt', label:'Lắp đặt thiết bị đo gió', ten:'Nghiệm thu lắp đặt thiết bị đo gió', lv:{ck:1, dien:1}, pp:{qs:1, dl:1},
                check:S_(['Chủng loại thiết bị (số lượng, xuất xứ, nhãn mác)', 'Hướng, độ cao lắp đặt cảm biến và các thiết bị khác', 'Tín hiệu kết nối từ các cảm biến tới thiết bị thu ghi dữ liệu', 'Thiết lập cấu hình thiết bị và chạy thử']),
                phuLuc:{title:'LẮP ĐẶT THIẾT BỊ ĐO GIÓ', rows:[{nd:'Cảm biến đo tốc độ gió 1', dv:'Cái', sl:'1', gc:'Kênh …, số seri …, hướng …, cao độ …'}, {nd:'Cảm biến đo hướng gió 1', dv:'Cái', sl:'1', gc:''}, {nd:'Cảm biến nhiệt độ / độ ẩm', dv:'Cái', sl:'1', gc:''}, {nd:'Cảm biến đo áp suất', dv:'Cái', sl:'1', gc:''}, {nd:'Data Logger', dv:'Cái', sl:'1', gc:''}]}},
+  /* ----- Cột dùng MÓNG THÉP (theo hồ sơ cột Phakao) ----- */
+  vt_mongthep:{sec:'A', kind:'nt', label:'Vật tư móng thép, cột thép', ten:'Nghiệm thu vật tư thi công móng thép, cột thép', lv:{xd:1},
+               doiTuong:'Tên vật tư nghiệm thu: Trụ thép ống D76x4, D60x4, cáp thép 5/8" (7x3,3) và các phụ kiện',
+               bangVT:VT_([['Đoạn móng có tiết diện tam giác đều a = 600x6m, thanh chính là thép ống D89x4mm, dài 2m', 'Đốt', '1'], ['Hệ thống khung giàn móng', 'Bộ', '1'], ['Ty neo và bệ móng neo', 'Bộ', '1'],
+                           ['Đoạn cột có tiết diện tam giác đều a = 600x6m, thanh chính là thép ống D76x4mm, thanh giằng là thép tròn Ø18 (đoạn cột 1)', 'Đốt', '10'],
+                           ['Đoạn cột có tiết diện tam giác đều a = 600x6m, thanh chính là thép ống D60x4mm, thanh giằng là thép tròn Ø18 (đoạn cột 2)', 'Đốt', '9'],
+                           ['Đoạn cột có tiết diện tam giác đều a = 600x3m, thanh chính là thép ống D60x4mm, thanh giằng là thép tròn Ø18 (đoạn cột 3)', 'Đốt', '1'],
+                           ['Cáp thép 5/8" (7x3,3)', 'Sợi', '33'], ['Chông thép', 'Bộ', '1'], ['Tăng đơ', 'Cái', '33'], ['Bu lông M22x90', 'Bộ', '1'], ['Các phụ kiện khác', 'Bộ', '1']]),
+               check:[...G_('Đốt móng', COT6), ...G_('Khung giàn móng', COT6), ...G_('Ty neo và bệ móng', COT6), ...G_('Đoạn cột 1, Đoạn cột 2, Đoạn cột 3', COT6),
+                      ...G_('Cáp thép 5/8" (7x3,3)', [...KT4, ['Tình trạng', 'Bằng mắt'], ['Lớp mạ kẽm', 'Bằng mắt']]),
+                      ...G_('Tăng đơ, Bu lông M18x90', [...KT4, ['Tình trạng', 'Bằng mắt'], ['Lớp mạ kẽm', 'Bằng mắt']]),
+                      ...G_('Các phụ kiện khác', [...KT4, ['Tình trạng', 'Bằng mắt']])],
+               phuLuc:{title:'MÓNG THÉP, CỘT THÉP', rows:PL_([['A', 'PHẦN MÓNG'], ['I', 'Đốt móng D89x4x2m', 'Đốt', '1'], ['-', 'Ø89x4; L=1986', 'Ống', '3'], ['-', 'Ø20; L=5193', 'Thanh', '3'], ['-', 'PL-14x200x200', 'Cái', '6'], ['-', 'PL-14x56x70', 'Cái', '18'], ['-', 'PL-12x100x600', 'Cái', '3'], ['-', 'PL-8x100x100', 'Cái', '3'],
+                 ['II', 'Khung giàn móng', 'Đốt', '1'], ['FD1', 'C150x75x6x9x934 (trái + phải)', 'Thanh', '6'], ['FD2', 'PL-10x66x138 hàn vào FD1', 'Thanh', '6'], ['FD3', 'PL-10x194x194', 'Thanh', '3'], ['FD4', 'L100x7x100', 'Thanh', '6'], ['FD5', 'C150x75x6x9x1230', 'Thanh', '6'], ['FD6', 'PL-10x100x100', 'Cái', '12'],
+                 ['FD7', 'PL-10x100x211 (chắn góc)', 'Cái', '6'], ['FD8', 'PL-6x387x130 (chắn U175x130)', 'Cái', '6'], ['FD9', 'PL-5x1552x1338 (tôn nhám)', 'Cái', '3'], ['FD10', 'L100x7x1142', 'Cái', '3'], ['FD11', 'PL-10x148x159', 'Cái', '3'], ['-', 'PL-10x100x100', 'Cái', '3'], ['FDP', 'PL-10x846x732', 'Cái', '1'], ['-', 'Bu lông M14x50', 'Cái', '150'], ['-', 'Bu lông M22x90', 'Cái', '18'],
+                 ['III', 'Ty neo và bệ móng neo', 'Bộ', '6'], ['-', 'Ø36; L=4200 + 2 ê + 1p hàn bản mã 10x400x400', 'Cái', '6'], ['-', 'Tấm phên L70x7x800x1000', 'Cái', '18'], ['-', 'Bản nối AF5-6x50x160', 'Cái', '24'], ['-', 'Thanh AF6-L100x7x1500', 'Thanh', '1'], ['-', 'Bu lông M14x50', 'Cái', '96'], ['-', 'Bu lông M14x100', 'Cái', '12'],
+                 ['B', 'PHẦN CỘT THÉP VÀ PHỤ KIỆN'], ['I', 'Đốt gốc D76-6m A600 (ống D76)', 'Đốt', '12'], ['-', 'Ø76x4; L=5986', 'Ống', '3'], ['-', 'Ø14; L=390', 'Thanh', '13'], ['-', 'Ø16; L=11310', 'Thanh', '3'], ['-', 'PL-14x200x200', 'Cái', '3'], ['-', 'PL-14x62x70', 'Cái', '18'],
+                 ['II', 'Đốt cột D60-6m A600 (ống D60)', 'Đốt', '7'], ['-', 'Ø60x4; L=5986', 'Ống', '3'], ['-', 'Ø14; L=390', 'Thanh', '13'], ['-', 'Ø16; L=11570', 'Thanh', '3'], ['-', 'PL-14x200x200', 'Cái', '6'], ['-', 'PL-14x62x70', 'Cái', '18'],
+                 ['III', 'Đốt cột D60-3m A600 (ống D60)', 'Đốt', '1'], ['-', 'Ø60x4; L=2984', 'Ống', '3'], ['-', 'Ø18; L=367.9', 'Thanh', '10'], ['-', 'Ø18; L=7334.25', 'Thanh', '3'], ['-', 'PL-16x190x190', 'Cái', '6'], ['-', 'PL-8x64x100', 'Cái', '18'],
+                 ['IV', 'Kim thu sét cột', 'Cụm', '1'], ['V', 'Vật tư và phụ kiện kèm theo'], ['-', 'Ốp dây co PL-5x290x150 ống D76', 'Cái', '30'], ['-', 'Ốp dây co PL-5x290x150 ống D60', 'Cái', '30'], ['-', 'Bulông vòng ốp co M16x60 (2 ê + 1 ĐP)', 'Cái', '135'], ['-', 'Bulông nối cột M22x90 (2 ê + 1 ĐP)', 'Cái', '189'],
+                 ['-', 'Cáp thép D10 (cáp cứng 1*19 sợi)', 'M', '3000'], ['-', 'Lót cáp dây co Ø10', 'Cái', '66'], ['-', 'Khóa cáp thép 10', 'Cái', '264'], ['-', 'Ma ní 16 chốt 22', 'Cái', '66'], ['-', 'Tăng đơ 18', 'Cái', '33'],
+                 ['VI', 'Giá đỡ cảm biến bên phải ở cao độ 80, 100m', 'Bộ', '3'], ['VII', 'Giá đỡ cảm biến bên trái ở cao độ 116, 100, 96, 80, 76m', 'Bộ', '5'], ['VIII', 'Lưới thép bảo vệ', 'Bộ', '1']])}},
+  mong_chinh_thep:{sec:'B', kind:'nt', label:'Xây dựng móng chính (móng thép)', ten:'Xây dựng móng chính', lv:{xd:1}, tcvn:TCVN_THEP,
+               doiTuong:'Tên công việc:\n+ Đào đất hố móng\n+ Gia công lắp dựng móng chính\n+ Lấp đất hố móng', check:neoCheck('móng chính', 'Móng Chính')},
+  mong_neo_135:{sec:'B', kind:'nt', label:'Xây dựng móng neo M1, M3, M5 (móng thép)', ten:'Xây dựng móng neo M1, M3, M5', lv:{xd:1}, tcvn:TCVN_THEP,
+               doiTuong:'Tên công việc:\n+ Đào đất hố móng\n+ Gia công lắp dựng móng neo\n+ Lấp đất hố móng', check:neoCheck('Móng neo M1, M3, M5', 'Móng Neo M1, M3, M5')},
+  mong_neo_246:{sec:'B', kind:'nt', label:'Xây dựng móng neo M2, M4, M6 (móng thép)', ten:'Xây dựng móng neo M2, M4, M6', lv:{xd:1}, tcvn:TCVN_THEP,
+               doiTuong:'Tên công việc:\n+ Đào đất hố móng\n+ Gia công lắp dựng móng neo\n+ Lấp đất hố móng', check:neoCheck('Móng neo M2, M4, M6', 'Móng Neo M2, M4, M6')},
 };
 const clone = o => JSON.parse(JSON.stringify(o));
 function ntItem(key, ngay, gio) {
@@ -1199,12 +1237,20 @@ function bbPage(p, g, it, num) {
       <p style="text-align:center">Kèm theo BB số ${esc(num.get(it.id))}, ${dmy(it.ngay)}</p>
       <table class="t"><tr><th rowspan="2" style="width:7%">TT</th><th rowspan="2">Nội dung</th><th rowspan="2" style="width:10%">Đơn vị</th><th rowspan="2" style="width:10%">Số lượng</th><th colspan="2">Check list</th><th rowspan="2" style="width:20%">Ghi chú</th></tr>
       <tr><th style="width:7%">Đạt</th><th style="width:8%">Không đạt</th></tr>
-      ${it.phuLuc.rows.filter(r => r.nd).map((r, k) => `<tr><td class="c">${k + 1}</td><td>${esc(r.nd)}</td><td class="c">${esc(r.dv)}</td><td class="c">${esc(r.sl)}</td><td class="c">✓</td><td></td><td>${esc(r.gc)}</td></tr>`).join('')}</table>
+      ${plRows(it.phuLuc.rows)}</table>
       ${sigRow(L.map(x => ({t: 'ĐD. ' + esc(up(x.short)), name: x.name})))}</div>`;
   }
   return html;
 }
 
+function plRows(rows) {
+  const L = rows.filter(r => r.nd), hasTT = L.some(r => r.tt);
+  return L.map((r, k) => {
+    const tt = hasTT ? (r.tt || '') : String(k + 1), sec = /^[A-HJ-UW-Z]$/.test(tt), rom = /^[IVX]+$/.test(tt);
+    const nd = sec ? `<b>${esc(r.nd)}</b>` : rom ? `<b><i>${esc(r.nd)}</i></b>` : esc(r.nd);
+    return `<tr><td class="c">${sec || rom ? `<b>${esc(tt)}</b>` : esc(tt)}</td><td>${nd}</td><td class="c">${esc(r.dv)}</td><td class="c">${esc(r.sl)}</td><td class="c">${sec ? '' : '✓'}</td><td></td><td>${esc(r.gc)}</td></tr>`;
+  }).join('');
+}
 function danhMucPage(p, num) {
   const i = p.info, gs = ntSorted(p);
   const sec = (s, title) => {
@@ -1307,7 +1353,7 @@ function renderNtForm() {
     <div class="sec"><span class="lbl">5. Kết luận và kiến nghị (mỗi ý một dòng)</span>${area('i', 'ketLuan', it.ketLuan)}</div>
     <div class="sec box"><label class="ckrow" style="margin:0"><input type="checkbox" data-o="i" data-map="phuLuc" data-k="on" ${it.phuLuc.on ? 'checked' : ''}> <b>Có phụ lục kèm theo</b></label>
       ${it.phuLuc.on ? `<div style="margin-top:6px"><span class="lbl">Tên phụ lục (in sau chữ "PHỤ LỤC")</span><input class="in" data-o="i" data-map="phuLuc" data-k="title" value="${esc(it.phuLuc.title)}">
-      ${rowsEd('phuLuc.rows', [['nd', 'Nội dung'], ['dv', 'ĐV', '60px'], ['sl', 'SL', '56px'], ['gc', 'Ghi chú', '30%']], it.phuLuc.rows)}</div>` : ''}</div>`;
+      ${rowsEd('phuLuc.rows', [['tt', 'TT', '48px'], ['nd', 'Nội dung'], ['dv', 'ĐV', '60px'], ['sl', 'SL', '56px'], ['gc', 'Ghi chú', '30%']], it.phuLuc.rows)}</div>` : ''}</div>`;
 }
 function renderNtPreview() {
   const p = P(), g = NG(), it = NI(), num = ntNumbers(p);
@@ -1340,7 +1386,7 @@ ntForm.addEventListener('click', e => {
   if (b.id === 'bNtDelI') { if (!confirm('Xóa biên bản "' + (it.ten || '') + '"?')) return; g.items = g.items.filter(x => x.id !== it.id); ntSel.i = null; save(); renderNt(); return; }
   if (b.dataset.addrow) {
     const l = getList(it, b.dataset.addrow);
-    const tpl = {check: {nhom: '', nd: '', pp: '', dat: true}, bangVT: {ten: '', dv: '', sl: ''}, mau: {loai: '', coSo: '', dv: 'Mẫu', sl: '01', ngaySX: '', gc: ''}, 'phuLuc.rows': {nd: '', dv: '', sl: '', gc: ''}}[b.dataset.addrow];
+    const tpl = {check: {nhom: '', nd: '', pp: '', dat: true}, bangVT: {ten: '', dv: '', sl: ''}, mau: {loai: '', coSo: '', dv: 'Mẫu', sl: '01', ngaySX: '', gc: ''}, 'phuLuc.rows': {tt: '', nd: '', dv: '', sl: '', gc: ''}}[b.dataset.addrow];
     const prev = l[l.length - 1]; l.push({...tpl, ...(b.dataset.addrow === 'check' && prev ? {nhom: prev.nhom} : {})});
     save(); renderNtForm(); renderNtPreview(); return;
   }
@@ -1403,15 +1449,47 @@ const STAGES = [
    nt:[{sec:'A', muc:'Nghiệm thu thiết bị đo gió trước khi lắp đặt', day:0, items:[['tb_truoc', '08h00']]},
        {sec:'B', muc:'Nghiệm thu lắp đặt tiếp địa, thiết bị đo gió', day:'last', items:[['tiep_dia', '13h30'], ['lap_tb', '15h30']]}]},
 ];
-const STAGE_OF = {}; STAGES.forEach(s => s.nt.forEach(n => n.items.forEach(([k]) => STAGE_OF[k] = s.key)));
-const stageBy = k => STAGES.find(s => s.key === k);
+// Cột dùng MÓNG THÉP – theo trình tự nhật ký & biên bản cột Phakao (khảo sát → mở đường → móng thép → lắp cột → thiết bị)
+const KS = nc => [['Kỹ sư', 1], ['Nhân công', nc]];
+const STAGES_THEP = [
+  {key:'ks', ten:'Khảo sát, nhận mặt bằng', f:[0, 0], min:1,
+   day: (k, n, i) => ({w:['Khảo sát vị trí thi công', 'Nhận mặt bằng ' + (i.viTriTru || 'cột đo gió')], eq:[['Xe bán tải', 1]], lab:KS(2)}), nt:[]},
+  {key:'duong', ten:'Mở đường tiếp cận cột đo gió', f:[.33, .52], min:2,
+   day: () => ({w:['Mở đường tiếp cận cột đo gió'], eq:[['Máy đào', 1], ['Máy cày vận chuyển', 1]], lab:KS(2)}), nt:[]},
+  {key:'mong', ten:'Đào móng, nghiệm thu vật tư, thi công móng thép, tiếp địa', f:[.55, .67], min:5,
+   day: (k, n) => k === 0 ? {w:['Đào hố móng chính, hố móng neo, hệ thống tiếp địa'], eq:[['Máy đào', 1]], lab:KS(3)}
+     : k === 1 ? {w:['Vận chuyển vật liệu, máy móc thi công, móng lắp ghép, cột thép đến móng trụ đo gió'], eq:[['Máy đào', 1], ['Xe máy cày vận chuyển', 3]], lab:KS(5)}
+     : k === n - 1 ? {w:['Lấp đất hoàn trả hố móng'], eq:[['Máy cày', 1], ['Máy đào', 1], ['Máy ủi', 1]], lab:KS(5)}
+     : k === n - 2 ? {w:['Lấp đất hố móng chính', 'Thi công hệ thống tiếp địa'], eq:[['Máy đào', 1], ['Máy ủi', 1]], lab:KS(5)}
+     : {w:['Thi công móng neo, móng chính', 'Thi công hệ thống tiếp địa'], eq:[['Máy đào', 1], ['Xe máy cày', 1]], lab:KS(5)},
+   nt:[{sec:'A', muc:'Nghiệm thu vật tư thi công hệ thống tiếp địa và vật tư thi công móng thép, cột thép', day:0, items:[['vt_tiepdia', '09h00'], ['vt_mongthep', '14h00']]},
+       {sec:'B', muc:'Nghiệm thu công tác thi công đào hố móng chính, móng neo', day:1, items:[['dao_mong', '08h00'], ['dam_k90', '09h00']]},
+       {sec:'A', muc:'Nghiệm thu thiết bị đo gió trước khi lắp đặt', day:2, items:[['tb_truoc', '08h00']]},
+       {sec:'B', muc:'Nghiệm thu công việc xây dựng móng chính', day:-2, items:[['mong_chinh_thep', '09h00']]},
+       {sec:'B', muc:'Nghiệm thu công việc xây dựng móng neo M1, M3, M5', day:-1, items:[['mong_neo_135', '08h00']]},
+       {sec:'B', muc:'Nghiệm thu công việc xây dựng móng neo M2, M4, M6', day:-1, items:[['mong_neo_246', '14h00']]}]},
+  {key:'cot', ten:'Lắp dựng cột thép', f:[.70, .94], min:2,
+   day: (k, n) => k === n - 1 ? {w:['Lắp đặt thiết bị'], eq:[['Máy tời, tó', 1]], lab:KS(5)}
+     : {w:['Lắp dựng cột thép'], eq:[['Máy tời, tó', 1], ['Dụng cụ lắp dựng', ''], ['Dụng cụ bảo hộ lao động', '']], lab:KS(5)},
+   nt:[{sec:'B', muc:'Nghiệm thu cột thép sau khi lắp dựng', day:-1, items:[['lap_cot', '08h00']]}]},
+  {key:'tb', ten:'Lắp đặt thiết bị, căng cáp, tiếp địa, hoàn thiện', f:[.97, 1], min:2,
+   day: (k, n) => k === n - 1 ? {w:['Hoàn thiện và đưa vào vận hành trụ đo gió'], eq:[['Xe bán tải', 1]], lab:KS(3)}
+     : {w:['Lắp đặt thiết bị', 'Đấu nối tủ thiết bị'], eq:[['Máy tời', 1], ['Dụng cụ lắp dựng', '']], lab:KS(5)},
+   nt:[{sec:'B', muc:'Nghiệm thu căng cáp néo, lắp đặt tiếp địa sau khi lắp dựng cột thép', day:0, items:[['cang_cap', '08h30'], ['tiep_dia', '14h00']]},
+       {sec:'B', muc:'Nghiệm thu lắp đặt thiết bị đo gió', day:-1, items:[['lap_tb', '14h30']]}]},
+];
+const LOAI_MONG = {betong:'Móng bê tông (theo hồ sơ cột The Light)', thep:'Móng thép (theo hồ sơ cột Phakao)'};
+const SS = p => p && p.loaiMong === 'thep' ? STAGES_THEP : STAGES;
+const stageBy = (p, k) => SS(p).find(s => s.key === k);
+const stageOfMap = p => { const m = {}; SS(p).forEach(s => s.nt.forEach(n => n.items.forEach(([k]) => m[k] = s.key))); return m; };
 const workLine = it => it.kind === 'lm' || /^nghiệm thu/i.test(it.ten) ? it.ten : 'Nghiệm thu ' + lcFirst(it.ten);
 const norm = s => String(s || '').toLocaleLowerCase('vi').replace(/\s+/g, ' ').trim();
 
-function splitPlan(i) {
+function splitPlan(p) {
+  const i = p.info;
   if (!i.khoiCong || !i.hoanThanh || i.hoanThanh < i.khoiCong) return null;
   const T = diffDays(i.khoiCong, i.hoanThanh); let prev = -1;
-  return STAGES.map(st => {
+  return SS(p).map(st => {
     let s = Math.round(st.f[0] * T), e = Math.round(st.f[1] * T);
     if (s <= prev) s = prev + 1;
     if (e - s + 1 < st.min) e = s + st.min - 1;
@@ -1419,7 +1497,7 @@ function splitPlan(i) {
   });
 }
 function ensurePlan(p) {
-  if (p.planAuto !== false || !Array.isArray(p.plan)) { const pl = splitPlan(p.info); if (pl) { p.plan = pl; if (p.planAuto === undefined) p.planAuto = true; } }
+  if (p.planAuto !== false || !Array.isArray(p.plan)) { const pl = splitPlan(p); if (pl) { p.plan = pl; if (p.planAuto === undefined) p.planAuto = true; } }
   return Array.isArray(p.plan) ? p.plan : null;
 }
 
@@ -1427,20 +1505,27 @@ function generateAll(p) {
   const plan = ensurePlan(p); if (!plan) return false;
   const wx = p.genWx || 'nang', days = {}, nt = [];
   plan.forEach(r => {
-    const st = stageBy(r.key), n = Math.max(1, diffDays(r.bd, r.kt) + 1);
+    const st = stageBy(p, r.key), n = Math.max(1, diffDays(r.bd, r.kt) + 1); if (!st) return;
     for (let k = 0; k < n; k++) {
       const date = addDays(r.bd, k), d = days[date] || blankDay(date);
-      d.weather = wx; d.works = [...(days[date] ? d.works : []), ...st.works(k, n)];
-      d.equips = [{name: st.eq, qty: String(st.eqQ)}]; d.labors = [{name: 'Công nhân', qty: String(st.cn)}];
+      const c = st.day ? st.day(k, n, p.info) : {w: st.works(k, n), eq: [[st.eq, st.eqQ]], lab: [['Công nhân', st.cn]]};
+      d.weather = wx; d.works = [...(days[date] ? d.works : []), ...c.w];
+      d.equips = c.eq.map(([name, q]) => ({name, qty: String(q)})); d.labors = c.lab.map(([name, q]) => ({name, qty: String(q)}));
       days[date] = d;
     }
     st.nt.forEach(def => {
-      const idx = def.day === 'last' ? n - 1 : Math.min(def.day, n - 1), date = addDays(r.bd, idx);
+      const idx = def.day === 'last' ? n - 1 : def.day < 0 ? Math.max(0, n + def.day) : Math.min(def.day, n - 1), date = addDays(r.bd, idx);
       const g = ntGroup(def.sec, addDays(date, -1), def.muc);
       g.items = def.items.map(([key, gio]) => ntItem(key, date, gio));
       g.items.forEach(it => days[date].works.push(workLine(it)));
       nt.push(g);
     });
+  });
+  // Móng thép: ghi ngày nghiệm thu từng phần việc vào mục "Tên công việc" của biên bản móng
+  const all = nt.flatMap(g => g.items), dao = all.find(x => x.preset === 'dao_mong');
+  all.filter(x => /^mong_(chinh_thep|neo_\d+)$/.test(x.preset)).forEach(x => {
+    const loai = x.preset === 'mong_chinh_thep' ? 'móng chính' : 'móng neo';
+    x.doiTuong = `Tên công việc:\n+ Đào đất hố móng (Nghiệm thu ngày ${vnDate(dao ? dao.ngay : x.ngay)})\n+ Gia công lắp dựng ${loai} (Nghiệm thu ngày ${vnDate(addDays(x.ngay, -1))})\n+ Lấp đất hố móng (Nghiệm thu ngày ${vnDate(x.ngay)})`;
   });
   p.days = Object.values(days); p.nt = nt;
   return true;
@@ -1457,13 +1542,18 @@ function computeTD(p) {
   if (i.tongThau && !i.gsTongThau) W('warn', 'Có Tổng thầu nhưng chưa điền người ký của Tổng thầu.');
   if (items.some(x => x.kind === 'lm') && !i.nguoiTN) W('warn', 'Có biên bản lấy mẫu nhưng chưa điền người của đơn vị thí nghiệm.');
   // Tiến độ từng giai đoạn
-  const plan = Array.isArray(p.plan) ? p.plan : null;
+  const plan = Array.isArray(p.plan) ? p.plan : null, som = stageOfMap(p);
   if (plan) plan.forEach(r => {
-    const st = stageBy(r.key); if (!st) return;
-    const its = items.filter(x => STAGE_OF[x.preset] === r.key);
-    const done = its.length ? its.map(x => x.ngay).sort().pop() : null;
-    let cls = 's-mu', txt = 'Chưa có biên bản';
-    if (!done) { if (r.kt < today) { cls = 's-err'; txt = `Quá hạn ${diffDays(r.kt, today)} ngày, chưa có biên bản`; W('err', `${st.ten}: quá hạn ${diffDays(r.kt, today)} ngày (kế hoạch xong ${vnDate(r.kt)}).`); } }
+    const st = stageBy(p, r.key); if (!st) return;
+    let done = null;
+    if (st.nt.length) { const its = items.filter(x => som[x.preset] === r.key); done = its.length ? its.map(x => x.ngay).sort().pop() : null; }
+    else if (st.day) { // giai đoạn không có biên bản (khảo sát, mở đường): lấy ngày nhật ký cuối có ghi việc đó
+      const key = norm(st.day(0, 2, i).w[0]), ds = p.days.filter(d => d.works.some(w => norm(w) === key)).map(d => d.date).sort();
+      done = ds.length ? ds[ds.length - 1] : null;
+    }
+    const thieu = st.nt.length ? 'chưa có biên bản' : 'chưa có nhật ký';
+    let cls = 's-mu', txt = st.nt.length ? 'Chưa có biên bản' : 'Chưa có nhật ký';
+    if (!done) { if (r.kt < today) { cls = 's-err'; txt = `Quá hạn ${diffDays(r.kt, today)} ngày, ${thieu}`; W('err', `${st.ten}: quá hạn ${diffDays(r.kt, today)} ngày, ${thieu} (kế hoạch xong ${vnDate(r.kt)}).`); } }
     else {
       const late = diffDays(r.kt, done);
       if (late > 0) { cls = done > today ? 's-warn' : 's-err'; txt = (done > today ? 'Dự kiến chậm ' : 'Xong chậm ') + late + ' ngày'; W(done > today ? 'warn' : 'err', `${st.ten}: ${txt.toLowerCase()} (kế hoạch ${vnDate(r.kt)}, biên bản ${vnDate(done)}).`); }
@@ -1534,16 +1624,17 @@ function openHd() {
 function renderHdPlan() {
   const p = P(), plan = ensurePlan(p);
   $('#hdPlan').innerHTML = `<div class="st2"><span>3. Kế hoạch thi công (tự chia theo ngày hợp đồng – sửa được)</span>${plan ? '<button class="add" id="bReplan">↻ Chia lại theo ngày hợp đồng</button>' : ''}</div>`
+    + `<div class="row" style="font-size:13px"><b>Loại cột:</b><select class="in" id="loaiMong" style="width:auto">${Object.entries(LOAI_MONG).map(([k, v]) => `<option value="${k}" ${(p.loaiMong || 'betong') === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>`
     + (!plan ? '<div class="empty">Điền <b>Ngày khởi công</b> và <b>Ngày hoàn thành</b> ở mục 1 để công cụ chia các giai đoạn.</div>'
     : `<table class="td"><tr><th>Giai đoạn</th><th style="width:150px">Bắt đầu</th><th style="width:150px">Kết thúc</th><th style="width:70px">Số ngày</th></tr>
-      ${plan.map((r, k) => `<tr><td>${k + 1}. ${esc(stageBy(r.key).ten)}</td><td><input type="date" data-plan="${k}" data-f="bd" value="${r.bd}"></td><td><input type="date" data-plan="${k}" data-f="kt" value="${r.kt}"></td><td>${diffDays(r.bd, r.kt) + 1}</td></tr>`).join('')}</table>
+      ${plan.map((r, k) => `<tr><td>${k + 1}. ${esc((stageBy(p, r.key) || {ten: r.key}).ten)}</td><td><input type="date" data-plan="${k}" data-f="bd" value="${r.bd}"></td><td><input type="date" data-plan="${k}" data-f="kt" value="${r.kt}"></td><td>${diffDays(r.bd, r.kt) + 1}</td></tr>`).join('')}</table>
       <div class="row" style="margin-top:8px;font-size:13px"><span>Thời tiết ghi sẵn trong nhật ký:</span><select class="in" id="genWx" style="width:auto">${Object.entries(WX).map(([k, v]) => `<option value="${k}" ${(p.genWx || 'nang') === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
       <small class="s-mu">Giữa các giai đoạn (chờ kết quả thí nghiệm, bảo dưỡng bê tông…) không ghi nhật ký.</small>`);
 }
 function renderHdStatus() {
   const p = P(), {rows, warns} = computeTD(p), nFix = warns.filter(w => w.fix).length;
   $('#hdStatus').innerHTML = `<div class="st2"><span>4. Tiến độ & cảnh báo (hôm nay ${vnDate(todayISO())})</span>${nFix ? `<button class="add" id="bFixTd">🔧 Sửa tự động ${nFix} chỗ chưa khớp</button>` : ''}</div>`
-    + (rows.length ? `<table class="td"><tr><th>Giai đoạn</th><th>Kế hoạch xong</th><th>Biên bản cuối</th><th>Tình trạng</th></tr>
+    + (rows.length ? `<table class="td"><tr><th>Giai đoạn</th><th>Kế hoạch xong</th><th>Xong ngày (biên bản / nhật ký)</th><th>Tình trạng</th></tr>
       ${rows.map(r => `<tr><td>${esc(r.ten)}</td><td>${vnDate(r.kt)}</td><td>${r.done ? vnDate(r.done) : '—'}</td><td class="${r.cls}">${esc(r.txt)}</td></tr>`).join('')}</table>` : '')
     + (warns.length ? `<ul class="wl">${warns.map(w => `<li class="${w.lvl === 'err' ? 's-err' : 's-warn'}">${w.lvl === 'err' ? '⛔' : '⚠'} ${esc(w.msg)}</li>`).join('')}</ul>`
       : '<p class="s-ok" style="margin-top:8px">✅ Không có cảnh báo: đúng tiến độ, nhật ký và hồ sơ nghiệm thu khớp nhau.</p>');
@@ -1561,6 +1652,7 @@ $('#mHd').addEventListener('change', e => {
   const el = e.target, p = P();
   if (el.dataset.plan) { if (!el.value) return; p.plan[+el.dataset.plan][el.dataset.f] = el.value; p.planAuto = false; save(); renderHdPlan(); renderHdStatus(); }
   if (el.id === 'genWx') { p.genWx = el.value; save(); }
+  if (el.id === 'loaiMong') { p.loaiMong = el.value; p.planAuto = true; p.plan = null; ensurePlan(p); save(); renderHdPlan(); renderHdStatus(); }
 });
 $('#mHd').addEventListener('click', e => {
   const p = P();
