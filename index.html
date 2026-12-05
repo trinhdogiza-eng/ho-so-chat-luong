@@ -481,7 +481,7 @@ const INFO_FIELDS = [
   ['ntDaiDien', 'Người nhà thầu ký nghiệm thu (trống = người quản lý nhật ký)'],
   ['cvQlNhatKy', 'Chức vụ người của nhà thầu (vd: Chỉ huy trưởng)'],
   ['maHS', 'Tiền tố số biên bản (vd: TênTrụ/CĐG)'],
-  ['viTriTru', 'Vị trí trụ / cột (vd: Cột đo gió 120m - Vị trí M6)'],
+  ['viTriTru', 'Tên cột đo gió (vd: PHAKAO_M8) – ghi ở bìa và trong ngoặc ở mục vị trí'],
   ['viTri', 'Nơi nghiệm thu (để trống = phiếu yêu cầu và biên bản tự ghi: Tại công trường xây dựng cột đo gió + tên dự án)', 1],
   ['noiKy', 'Nơi lập biên bản (ghi trước ngày, vd: tên tỉnh)'],
   ['soHD', 'Số hợp đồng'],
@@ -656,7 +656,7 @@ function sampleData() {
     dvtc:'', qlNhatKy:'Nguyễn Văn Tuấn', giamDoc:'VŨ TRUNG HIẾU',
     quyenSo:'01', khoiCong:'2026-05-14',
     cdtTat:'P. TIỀM NĂNG GIÓ', cvGsCdt:'CB kỹ thuật', cvGsTongThau:'CB kỹ thuật', cvQlNhatKy:'Chỉ huy trưởng',
-    maHS:'CĐG', viTriTru:'Cột đo gió 120m', viTri:'Tại công trường xây dựng cột đo gió 120m', cvTN:'Thí nghiệm viên'
+    maHS:'CĐG', viTriTru:'', viTri:'Tại công trường xây dựng cột đo gió 120m', cvTN:'Thí nghiệm viên'
   });
   p.nt = sampleNT();
   p.staff = [
@@ -823,7 +823,7 @@ function coverPage(i) {
       <b>Công trình:</b><span>${esc(i.ten)}</span>
       ${i.goiThau ? `<b>Gói thầu:</b><span>${esc(i.goiThau)}</span>` : ''}
       ${i.hangMuc ? `<b>Hạng mục:</b><span>${esc(i.hangMuc)}</span>` : ''}
-      <b>Địa điểm:</b><span>${esc(i.diaDiem)}</span>
+      <b>Địa điểm:</b><span>${esc(i.diaDiem)}${tenCot(i) ? `${i.diaDiem ? ' – ' : ''}Vị trí trụ đo gió ${esc(tenCot(i))}` : ''}</span>
       <b>Chủ đầu tư:</b><span>${esc(i.cdt)}</span>
       ${i.tongThau ? `<b>Tổng thầu:</b><span>${esc(i.tongThau)}</span>` : ''}
       <b>Đơn vị thi công:</b><span>${esc(i.dvtc)}</span>
@@ -1140,11 +1140,19 @@ const plusHour = g => { const m = String(g || '').match(/^(\d{1,2})h(\d{2})?$/i)
 const splitLines = t => String(t || '').split('\n').map(s => s.trim()).filter(Boolean);
 const hangMucNT = i => i.goiThau || i.hangMuc || '';
 // Vị trí trong phiếu yêu cầu: nếu chưa nhập "Nơi nghiệm thu" thì tự ghi theo tên dự án đã nhập
+// Tên cột (bỏ chữ "cột/trụ đo gió" ở đầu nếu có, để không bị lặp)
+const tenCot = i => String(i.viTriTru || '').trim().replace(/^(vị trí\s+)?(cột|trụ) đo gió\s*/i, '');
 const viTriYC = i => {
-  if (i.viTri) return i.viTri;
-  const ten = String(i.ten || i.viTriTru || '').trim().replace(/^(dự án|công trình)\s+/i, '').replace(/^(xây dựng\s+)?(cột|trụ) đo gió\s*/i, '');
-  return ten ? `Tại công trường xây dựng cột đo gió ${ten}` : '';
+  let s = i.viTri;
+  if (!s) {
+    const ten = String(i.ten || '').trim().replace(/^(dự án|công trình)\s+/i, '').replace(/^(xây dựng\s+)?(nhà máy điện gió|nmđg|cột đo gió|trụ đo gió)\s*/i, '');
+    s = ten || tenCot(i) ? `Tại công trường xây dựng cột đo gió ${ten || tenCot(i)}` : '';
+  }
+  const c = tenCot(i);
+  return s && c && !s.toLowerCase().includes(c.toLowerCase()) ? `${s} (${c})` : s;
 };
+// Sau "- Tại:" trong biên bản: bỏ chữ "Tại" ở đầu và viết hoa chữ cái đầu (Công trường…)
+const viTriBB = i => { const s = viTriYC(i).replace(/^tại\s+/i, ''); return s.charAt(0).toLocaleUpperCase('vi') + s.slice(1); };
 const itemKey = it => it.ngay + ' ' + (String(it.gio || '').padStart(5, '0'));
 function ntSorted(p) {
   const gs = [...p.nt].sort((a, b) => a.sec.localeCompare(b.sec) || a.ngay.localeCompare(b.ngay));
@@ -1242,7 +1250,7 @@ function bbPage(p, g, it, num) {
     ${splitLines(it.doiTuong).map(s => `<p class="in">${esc(s)}</p>`).join('')}${lm ? '' : bangVT}
     <div class="nh">2. Thành phần trực tiếp tham gia nghiệm thu:</div>${thamGia}
     <div class="nh">3. Thời gian ${lm ? 'lấy mẫu' : 'nghiệm thu'}:</div>
-    <div class="row2" style="grid-template-columns:90px 1fr"><span>- Bắt đầu:</span><span>${esc(it.gio)}, ${dmy(it.ngay)}</span><span>- Kết thúc:</span><span>${esc(gioKT)}, ${dmy(it.ngay)}</span><span>- Tại:</span><span>${esc(viTriYC(i).replace(/^tại\s+/i, ''))}${i.viTriTru ? ' (' + esc(i.viTriTru) + ')' : ''}</span></div>
+    <div class="row2" style="grid-template-columns:90px 1fr"><span>- Bắt đầu:</span><span>${esc(it.gio)}, ${dmy(it.ngay)}</span><span>- Kết thúc:</span><span>${esc(gioKT)}, ${dmy(it.ngay)}</span><span>- Tại:</span><span>${esc(viTriBB(i))}</span></div>
     ${lm ? `<div class="nh">4. Nội dung lấy mẫu:</div>${mauTbl}` : `<div class="nh">4. Nội dung kiểm tra:</div><div class="hi">4.1. Về tài liệu căn cứ nghiệm thu:</div>${canCu}
       <div class="hi">4.2. Nội dung nghiệm thu:</div>${checkTable(it)}
       <div class="hi" style="margin-top:6px">4.3. Các ý kiến khác (nếu có): <span style="font-weight:normal">${esc(it.ykKhac)}</span></div>`}
@@ -1286,8 +1294,8 @@ function ntCover(p, signed) {
   const year = years.length ? years[years.length - 1].slice(0, 4) : new Date().getFullYear();
   return `<div class="page nt ntcover">${quocHieu2.replace('<span>', '<br>').replace('</span>', '')}
     <div><h1>TẬP 1: HỒ SƠ NGHIỆM THU</h1><div class="sub">(CÁC BIÊN BẢN NGHIỆM THU CÔNG VIỆC)</div></div>
-    <div class="kv2"><p><b>DỰ ÁN:</b> ${esc(i.ten)}</p><p><b>HẠNG MỤC:</b> ${esc(hangMucNT(i))}</p>
-      <p><b>ĐỊA ĐIỂM XÂY DỰNG:</b> ${esc(i.diaDiem)}${i.viTriTru ? ' – ' + esc(i.viTriTru) : ''}</p></div>
+    <div class="kv2"><p><b>DỰ ÁN:</b> ${esc(up(i.ten))}</p>${i.soHD ? `<p><b>TÊN/SỐ HỢP ĐỒNG:</b> HỢP ĐỒNG SỐ ${esc(up(i.soHD))}${i.ngayHD ? ' NGÀY ' + vnDate(i.ngayHD) : ''}</p>` : ''}<p><b>HẠNG MỤC:</b> ${esc(up(hangMucNT(i)))}</p>
+      <p><b>ĐỊA ĐIỂM XÂY DỰNG:</b> ${esc(up(i.diaDiem))}${tenCot(i) ? `${i.diaDiem ? ' – ' : ''}VỊ TRÍ TRỤ ĐO GIÓ ${esc(up(tenCot(i)))}` : ''}</p></div>
     ${signed ? `<div class="sig" style="grid-template-columns:1fr 1fr"><div></div><div>NHÀ THẦU THI CÔNG<i>${esc(up(i.dvtc))}</i><div style="margin-top:8px">GIÁM ĐỐC</div><div class="n" style="margin-top:60px">${esc(i.giamDoc)}</div></div></div>` : '<div></div>'}
     <div style="text-align:center;font-weight:bold">${esc(up(i.noiKy || '…………'))}, THÁNG … NĂM ${year}</div></div>`;
 }
@@ -1469,7 +1477,7 @@ const STAGES = [
 const KS = nc => [['Kỹ sư', 1], ['Nhân công', nc]];
 const STAGES_THEP = [
   {key:'ks', ten:'Khảo sát, nhận mặt bằng', f:[0, 0], min:1,
-   day: (k, n, i) => ({w:['Khảo sát vị trí thi công', 'Nhận mặt bằng ' + (i.viTriTru || 'cột đo gió')], eq:[['Xe bán tải', 1]], lab:KS(2)}), nt:[]},
+   day: (k, n, i) => ({w:['Khảo sát vị trí thi công', 'Nhận mặt bằng cột đo gió' + (tenCot(i) ? ' ' + tenCot(i) : '')], eq:[['Xe bán tải', 1]], lab:KS(2)}), nt:[]},
   {key:'duong', ten:'Mở đường tiếp cận cột đo gió', f:[.33, .52], min:2,
    day: () => ({w:['Mở đường tiếp cận cột đo gió'], eq:[['Máy đào', 1], ['Máy cày vận chuyển', 1]], lab:KS(2)}), nt:[]},
   {key:'mong', ten:'Đào móng, nghiệm thu vật tư, thi công móng thép, tiếp địa', f:[.55, .67], min:5,
