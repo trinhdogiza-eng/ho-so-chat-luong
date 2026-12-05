@@ -223,6 +223,7 @@ table.td th{font-size:11.5px;color:var(--muted);font-weight:600}
 table.td input{border:1px solid var(--line);border-radius:6px;padding:4px 6px}
 .s-ok{color:#067647;font-weight:600}.s-warn{color:#b54708;font-weight:600}.s-err{color:#b42318;font-weight:600}.s-mu{color:var(--muted)}
 ul.wl{margin:6px 0 0;padding-left:18px;font-size:13px}ul.wl li{margin:3px 0}
+.btn.wd{background:#2b579a;border-color:#2b579a;color:#fff}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1d2433;color:#fff;padding:10px 16px;border-radius:10px;z-index:60;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 </style>
 </head>
@@ -257,8 +258,11 @@ ul.wl{margin:6px 0 0;padding-left:18px;font-size:13px}ul.wl li{margin:3px 0}
     <button class="btn xl nk-only" id="bExcel">📗 Xuất Excel (.xlsx)</button>
     <button class="btn pd nk-only" id="bPrintDay">🖨 In / PDF ngày này</button>
     <button class="btn dk nk-only" id="bPrintAll">📘 In / PDF toàn bộ quyển</button>
+    <button class="btn wd nk-only" id="bWordNk">📝 Xuất Word cả quyển</button>
     <button class="btn pd nt-only" id="bNtPrintOne">🖨 In / PDF phiếu đang chọn</button>
     <button class="btn dk nt-only" id="bNtPrintAll">📘 In / PDF cả tập nghiệm thu</button>
+    <button class="btn wd nt-only" id="bWordNtOne">📝 Word phiếu đang chọn</button>
+    <button class="btn wd nt-only" id="bWordNt">📝 Xuất Word cả tập</button>
   </section>
 
   <div class="tabs">
@@ -400,12 +404,13 @@ ul.wl{margin:6px 0 0;padding-left:18px;font-size:13px}ul.wl li{margin:3px 0}
         <li>Bên phải (trên điện thoại là phía dưới) là bản xem trước trang in.</li>
         <li>Sai ngày: bấm <b>📅 Đổi ngày</b>. Xóa cả ngày: bấm <b>🗑 Xóa</b>.</li>
       </ul>
-      <h4>Bước 4 – In, xuất PDF, Excel</h4>
+      <h4>Bước 4 – In, xuất PDF, Word, Excel</h4>
       <ul>
         <li><b>In / PDF ngày này</b>: in trang đang chọn.</li>
         <li><b>In / PDF toàn bộ quyển</b>: bìa, trang thông tin, danh sách cán bộ, rồi tất cả các ngày.</li>
         <li>Muốn ra file PDF: ở hộp in, mục "Máy in" chọn <b>Lưu dưới dạng PDF</b>.</li>
         <li><b>Xuất Excel</b>: tải file .xlsx gồm thông tin, cán bộ và nhật ký từng ngày.</li>
+        <li><b>📝 Xuất Word</b>: tải file .doc để sửa tiếp trong Word (tab Nhật ký: "Xuất Word cả quyển"; tab Nghiệm thu: "Word phiếu đang chọn" hoặc "Xuất Word cả tập"). Mở bằng Word, nếu cần thì <b>Lưu thành</b> → chọn kiểu .docx. Bố cục gần giống bản in; có thể phải chỉnh nhẹ chỗ ngắt trang.</li>
       </ul>
       <h4>Hồ sơ nghiệm thu (tab 📑 bên cạnh tab Nhật ký)</h4>
       <ul>
@@ -855,7 +860,9 @@ function renderPreview() {
   const d = D();
   $('#preview').innerHTML = d ? dayPage(d, P().info) : '<div class="empty">Chưa có trang để xem.</div>';
 }
+let printSink = null;   // khi xuất Word: lấy HTML trang in thay vì in
 function doPrint(html) {
+  if (printSink) { printSink(html); return; }
   $('#printArea').innerHTML = html;
   setTimeout(() => { window.print(); }, 60);
 }
@@ -1765,6 +1772,95 @@ $('#bGen').onclick = () => {
 };
 $('#bHd').onclick = openHd;
 $('#tdAlert').onclick = openHd;
+
+/* =========================================================
+   XUẤT WORD (.doc) – dựng lại từ trang in, chuyển bố cục web sang bảng cho Word
+   ========================================================= */
+function toWordHtml(html) {
+  const box = document.createElement('div');
+  box.style.cssText = 'position:absolute;left:-20000px;top:0;width:180mm;background:#fff';
+  box.innerHTML = html; document.body.appendChild(box);
+  const pt = v => (Math.round(parseFloat(v) * 0.75 * 10) / 10) + 'pt';
+  box.querySelectorAll('.page *').forEach(el => {
+    const cs = getComputedStyle(el), st = ['font-size:' + pt(parseFloat(cs.fontSize) * (el.closest('.nt') ? 0.96 : 1))];   // biên bản: chữ nhỏ hơn chút cho vừa trang Word
+    if (+cs.fontWeight >= 600) st.push('font-weight:bold');
+    if (cs.fontStyle === 'italic') st.push('font-style:italic');
+    if (['center', 'right', 'justify'].includes(cs.textAlign)) st.push('text-align:' + cs.textAlign);
+    if (el.tagName === 'TD' || el.tagName === 'TH') {
+      ['Top', 'Right', 'Bottom', 'Left'].forEach(s => { const w = parseFloat(cs['border' + s + 'Width']), bs = cs['border' + s + 'Style'];
+        st.push(`border-${s.toLowerCase()}:` + (w > 0 && bs !== 'none' ? `.75pt ${bs} #000` : 'none')); });
+      st.push('padding:2pt 4pt', 'vertical-align:' + (cs.verticalAlign === 'middle' ? 'middle' : 'top'));
+      const tb = el.closest('table'); if (tb && tb.offsetWidth && !el.hasAttribute('colspan')) el.setAttribute('width', Math.round(el.offsetWidth / tb.offsetWidth * 100) + '%');
+      if (el.parentElement && parseFloat(cs.height) > 40) el.parentElement.setAttribute('height', Math.round(parseFloat(cs.height) * 0.75));
+    } else if (/^(SPAN|B|I|U)$/.test(el.tagName)) {
+      if (cs.display === 'block') el.dataset.blk = 1;              // chữ phải xuống dòng
+      else if (parseFloat(cs.marginLeft) > 4) el.dataset.ml = 1;   // khoảng cách giữa các ô chọn
+    } else if (!/^(BR|TABLE|TBODY|THEAD|TR)$/.test(el.tagName)) {
+      const ml = parseFloat(cs.paddingLeft) + Math.max(0, parseFloat(cs.marginLeft));
+      st.push(`margin:${pt(Math.max(0, parseFloat(cs.marginTop)))} 0 ${pt(Math.max(0, parseFloat(cs.marginBottom)))} ${pt(ml)}`);
+    }
+    if (cs.display === 'grid') {
+      el.dataset.cols = cs.gridTemplateColumns.split(' ').length;
+      [...el.children].forEach(c => c.dataset.cw = Math.round(c.offsetWidth / (el.offsetWidth || 1) * 100));
+    }
+    el.dataset.ws = st.join(';');
+  });
+  box.querySelectorAll('[data-ws]').forEach(el => { el.setAttribute('style', el.dataset.ws); el.removeAttribute('data-ws'); });
+  box.querySelectorAll('[data-blk]').forEach(el => el.insertAdjacentHTML('beforebegin', '<br>'));
+  box.querySelectorAll('[data-ml]').forEach(el => el.insertAdjacentHTML('beforebegin', '&nbsp;&nbsp;&nbsp;&nbsp;'));
+  // Lưới (chữ ký, 2 cột, bảng thông tin…) → bảng không viền
+  [...box.querySelectorAll('[data-cols]')].reverse().forEach(g => {
+    const n = +g.dataset.cols, kids = [...g.children], sig = g.classList.contains('sig');
+    if (sig) {   // chữ ký: hàng 1 = chức danh, hàng 2 = khoảng ký + họ tên (để tên các bên thẳng hàng)
+      const cell = (c, h) => `<td width="${c.dataset.cw}%" style="border:none;padding:1pt 4pt;vertical-align:top;text-align:center;font-weight:bold">${h}</td>`;
+      const names = kids.map(c => { const x = c.querySelector('.n'); const h = x ? x.textContent : ''; if (x) x.remove(); return h; });
+      g.outerHTML = `<table width="100%" style="border-collapse:collapse;margin-top:12pt"><tr>${kids.map(c => cell(c, c.innerHTML)).join('')}</tr>`
+        + `<tr>${kids.map((c, k) => cell(c, '<p style="margin:0">&nbsp;</p>'.repeat(3) + esc(names[k]))).join('')}</tr></table>`;
+      return;
+    }
+    let rows = '';
+    for (let k = 0; k < kids.length; k += n) rows += '<tr>' + kids.slice(k, k + n).map(c => `<td width="${c.dataset.cw}%" style="border:none;padding:1pt 4pt;vertical-align:top;${sig ? 'text-align:center;font-weight:bold' : ''}">${c.outerHTML}</td>`).join('') + '</tr>';
+    g.outerHTML = `<table width="100%" style="border-collapse:collapse;${g.getAttribute('style') || ''}">${rows}</table>`;
+  });
+  // Dòng kẻ chấm của nhật ký → bảng 1 dòng có viền chấm
+  box.querySelectorAll('.ln').forEach(l => {
+    const sp = [...l.children], td = (h, r) => `<td style="border:none;border-bottom:.75pt dotted #666;padding:1pt 4pt;${r ? 'text-align:right' : ''}">${h || '&nbsp;'}</td>`;
+    l.outerHTML = `<table width="100%" style="border-collapse:collapse"><tr height="20">${sp.length ? sp.map((s, k) => td(s.innerHTML, k && k === sp.length - 1)).join('') : td('')}</tr></table>`;
+  });
+  const BRK = `<p style='page-break-before:always;margin:0;font-size:2pt;line-height:2pt'>&nbsp;</p>`;
+  const out = [...box.children].map((pg, idx) => {
+    // Ngắt trang bằng đoạn văn riêng (dùng <br> thì Word đặt bảng đầu trang sau vào trang trước)
+    return (idx ? BRK : '') + (() => {
+    if (pg.classList.contains('divider')) return `<table width="100%" style="border-collapse:collapse"><tr height="880"><td style="border:none;vertical-align:middle;text-align:center;font-size:22pt;font-weight:bold">${pg.innerHTML}</td></tr></table>`;
+    if (pg.classList.contains('cover') || pg.classList.contains('ntcover')) {
+      const parts = [...pg.children].map(c => c.outerHTML).join('<p>&nbsp;</p><p>&nbsp;</p><p>&nbsp;</p>');
+      return `<table width="100%" style="border-collapse:collapse;border:2.25pt double #000"><tr height="900"><td style="vertical-align:top;padding:24pt 20pt">${parts}</td></tr></table>`;
+    }
+    return `<div style="font-size:${pg.classList.contains('nt') ? '12pt' : '13pt'}">${pg.innerHTML}</div>`;
+    })();
+  });
+  box.remove();
+  return out.join('');
+}
+function wordDownload(html, name) {
+  const doc = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>${esc(name)}</title>
+<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->
+<style>@page WordSection1{size:21cm 29.7cm;margin:1.5cm 1.5cm 1.5cm 2cm}div.WordSection1{page:WordSection1}
+body{font-family:'Times New Roman',serif;font-size:13pt}p{margin:0}table{border-collapse:collapse}td,th{font-family:'Times New Roman',serif}</style></head>
+<body><div class=WordSection1>${toWordHtml(html)}</div></body></html>`;
+  download(name, new Blob(['\ufeff', doc], {type: 'application/msword'}));
+}
+function exportWord(fn, suffix) {
+  const i = P().info, base = (i.ten || 'du-an').replace(/[\\/:*?"<>|]+/g, '').trim().slice(0, 60) || 'du-an';
+  let got = null; printSink = h => got = h;
+  try { fn(); } finally { printSink = null; }
+  if (!got) return;
+  wordDownload(got, `${base}_${suffix}.doc`);
+  toast('📝 Đã tải file Word. Mở bằng Word, sửa xong có thể "Lưu thành" .docx.', 4000);
+}
+$('#bWordNk').onclick = () => exportWord(printAll, 'nhat-ky-thi-cong');
+$('#bWordNt').onclick = () => exportWord(ntPrintAll, 'ho-so-nghiem-thu');
+$('#bWordNtOne').onclick = () => exportWord(ntPrintOne, 'phieu-nghiem-thu');
 
 renderAll();
 </script>
