@@ -459,6 +459,7 @@ const EV = {tot:'Tốt', bt:'Bình thường', kem:'Kém'};
 
 const INFO_FIELDS = [
   ['ten', 'Tên dự án / công trình', 1],
+  ['viTriTru', 'Tên cột đo gió (vd: PHAKAO_M8) – ghi ở bìa và trong ngoặc ở mục vị trí'],
   ['goiThau', 'Gói thầu', 1, 'ta'],
   ['hangMuc', 'Hạng mục'],
   ['diaDiem', 'Địa điểm xây dựng'],
@@ -481,7 +482,6 @@ const INFO_FIELDS = [
   ['ntDaiDien', 'Người nhà thầu ký nghiệm thu (trống = người quản lý nhật ký)'],
   ['cvQlNhatKy', 'Chức vụ người của nhà thầu (vd: Chỉ huy trưởng)'],
   ['maHS', 'Tiền tố số biên bản (vd: TênTrụ/CĐG)'],
-  ['viTriTru', 'Tên cột đo gió (vd: PHAKAO_M8) – ghi ở bìa và trong ngoặc ở mục vị trí'],
   ['viTri', 'Nơi nghiệm thu (để trống = phiếu yêu cầu và biên bản tự ghi: Tại công trường xây dựng cột đo gió + tên dự án)', 1],
   ['noiKy', 'Nơi lập biên bản (ghi trước ngày, vd: tên tỉnh)'],
   ['soHD', 'Số hợp đồng'],
@@ -1691,7 +1691,7 @@ function renderTdAlert() {
   else { el.className = 'tdal ok'; el.textContent = '✅ Đúng tiến độ; nhật ký và hồ sơ nghiệm thu khớp nhau'; }
 }
 
-const HD_F1 = ['soHD', 'ngayHD', 'ten', 'goiThau', 'hangMuc', 'diaDiem', 'viTriTru', 'khoiCong', 'thoiHan', 'hoanThanh', 'hoanThanhTT', 'hopDong'];
+const HD_F1 = ['soHD', 'ngayHD', 'ten', 'viTriTru', 'goiThau', 'hangMuc', 'diaDiem', 'khoiCong', 'thoiHan', 'hoanThanh', 'hoanThanhTT', 'hopDong'];
 const HD_F2 = ['cdt', 'cdtTat', 'gsCdt', 'cvGsCdt', 'tongThau', 'gsTongThau', 'cvGsTongThau', 'dvtc', 'qlNhatKy', 'cvQlNhatKy', 'ntDaiDien', 'giamDoc', 'dvTN', 'nguoiTN', 'cvTN'];
 function fieldHtml(i, k) {
   const f = INFO_FIELDS.find(x => x[0] === k); const [, l, full, t] = f;
