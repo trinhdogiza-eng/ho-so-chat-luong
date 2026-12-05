@@ -472,7 +472,8 @@ const INFO_FIELDS = [
   ['quyenSo', 'Quyển số'],
   ['khoiCong', 'Ngày khởi công', 0, 'date'],
   ['thoiHan', 'Thời hạn thi công theo hợp đồng (số ngày, kể từ ngày khởi công)', 0, 'number'],
-  ['hoanThanh', 'Hạn hoàn thành (tự tính từ số ngày, hoặc nhập ngày)', 0, 'date'],
+  ['hoanThanh', 'Hạn hoàn thành theo hợp đồng (tự tính = ngày khởi công + số ngày − 1)', 0, 'date'],
+  ['hoanThanhTT', 'Ngày hoàn thành thực tế (nhập; để trống = lấy theo hạn hợp đồng)', 0, 'date'],
   ['_h1', 'Thêm cho hồ sơ nghiệm thu', 1, 'h'],
   ['cdtTat', 'Tên CĐT ghi ở chỗ ký (vd: P. TIỀM NĂNG GIÓ)'],
   ['cvGsCdt', 'Chức vụ người của CĐT (vd: CB kỹ thuật)'],
@@ -844,7 +845,7 @@ function infoPage(i, total) {
       <b>Đơn vị thi công:</b><span>${esc(i.dvtc)}</span>
       <b>Người quản lý nhật ký:</b><span>${esc(i.qlNhatKy)}</span>
       <b>Ngày khởi công:</b><span>${i.khoiCong ? vnDate(i.khoiCong) : '……/……/………'}</span>
-      <b>Ngày hoàn thành:</b><span>${i.hoanThanh ? vnDate(i.hoanThanh) : '……/……/………'}</span>
+      <b>Ngày hoàn thành:</b><span>${i.hoanThanhTT || i.hoanThanh ? vnDate(i.hoanThanhTT || i.hoanThanh) : '……/……/………'}</span>
     </div>
     <p style="margin-top:20px">Quyển nhật ký này có <b>${total}</b> trang, được đánh số thứ tự từ trang 01 đến trang ${String(total).padStart(2, '0')}, có đóng dấu giáp lai của đơn vị thi công.</p>
     <div class="sig" style="grid-template-columns:1fr 1fr"><div></div><div>GIÁM ĐỐC ĐƠN VỊ THI CÔNG<i>(Ký tên, đóng dấu)</i><div class="n">${esc(i.giamDoc)}</div></div></div>
@@ -1180,7 +1181,7 @@ function ycntPage(p, g, num) {
       <tr><th style="width:9%">Giờ</th><th style="width:13%">Ngày</th><th style="width:8%">XD</th><th style="width:8%">Cơ khí</th><th style="width:8%">Điện</th></tr>${rows.join('')}</table>
     <table class="t"><tr><td style="width:46%"><b>Mức độ yêu cầu:</b>${Object.entries(MUCDO).map(([k, v]) => `<div style="padding-left:40%">${box(g.mucDo === k)} ${v}</div>`).join('')}</td>
       <td>- Lưu ý: Phiếu yêu cầu nghiệm thu được gửi trước 17h chiều ngày hôm trước.</td></tr></table>
-    <table class="t"><tr><td style="width:13%"></td>${L.map(x => `<th>${x.role === 'ĐẠI DIỆN CĐT' ? 'ĐẠI DIỆN CĐT' : esc(up(x.org || x.role))}</th>`).join('')}</tr>
+    <table class="t" style="table-layout:fixed"><tr><td style="width:13%"></td>${L.map(x => `<th style="width:${(87 / L.length).toFixed(2)}%">${x.role === 'ĐẠI DIỆN CĐT' ? 'ĐẠI DIỆN CĐT' : esc(up(x.org || x.role))}</th>`).join('')}</tr>
       <tr><td>Chức danh</td>${L.map(x => `<td class="c"><b>${esc(x.cd)}</b></td>`).join('')}</tr>
       <tr><td style="height:95px;vertical-align:middle">Chữ ký</td>${L.map(() => '<td></td>').join('')}</tr>
       <tr><td>Họ và tên</td>${L.map(x => `<td class="c"><b>${esc(x.name)}</b></td>`).join('')}</tr></table></div>`;
@@ -1496,10 +1497,12 @@ const workLine = it => it.kind === 'lm' || /^nghiệm thu/i.test(it.ten) ? it.te
 const norm = s => String(s || '').toLocaleLowerCase('vi').replace(/\s+/g, ' ').trim();
 
 // Số ngày làm việc của từng giai đoạn (chưa tính mưa), theo tỷ lệ thời gian hợp đồng
+// Ngày kết thúc dùng để lập nhật ký: ngày hoàn thành thực tế, nếu chưa nhập thì lấy hạn hợp đồng
+const ngayKT = i => i.hoanThanhTT || i.hoanThanh;
 function baseWork(p) {
-  const i = p.info;
-  if (!i.khoiCong || !i.hoanThanh || i.hoanThanh < i.khoiCong) return null;
-  const T = diffDays(i.khoiCong, i.hoanThanh);
+  const i = p.info, end = ngayKT(i);
+  if (!i.khoiCong || !end || end < i.khoiCong) return null;
+  const T = diffDays(i.khoiCong, end);
   return {T, rows: SS(p).map(st => { const a = Math.round(st.f[0] * T), b = Math.round(st.f[1] * T); return {st, a, w: Math.max(st.min, b - a + 1)}; })};
 }
 // Số ngày còn dư (thời gian chờ giữa các giai đoạn) – dùng để xếp ngày mưa mà không chậm hợp đồng
@@ -1626,7 +1629,8 @@ function computeTD(p) {
     rows.push({ten: st.ten, bd: r.bd, kt: r.kt, done, cls, txt});
   });
   // So với hợp đồng
-  if (plan && i.hoanThanh && plan[plan.length - 1].kt > i.hoanThanh) W('err', `Kế hoạch thi công${rainTotal(p) ? ` (kể cả ${rainTotal(p)} ngày mưa)` : ''} kết thúc ${vnDate(plan[plan.length - 1].kt)}, vượt hạn hợp đồng ${diffDays(i.hoanThanh, plan[plan.length - 1].kt)} ngày.`);
+  if (i.hoanThanhTT && i.hoanThanh && i.hoanThanhTT > i.hoanThanh) W('err', `Ngày hoàn thành thực tế ${vnDate(i.hoanThanhTT)} chậm ${diffDays(i.hoanThanh, i.hoanThanhTT)} ngày so với hạn hợp đồng ${vnDate(i.hoanThanh)}.`);
+  else if (plan && i.hoanThanh && plan[plan.length - 1].kt > i.hoanThanh) W('err', `Kế hoạch thi công${rainTotal(p) ? ` (kể cả ${rainTotal(p)} ngày mưa)` : ''} kết thúc ${vnDate(plan[plan.length - 1].kt)}, vượt hạn hợp đồng ${diffDays(i.hoanThanh, plan[plan.length - 1].kt)} ngày.`);
   const allDates = [...items.map(x => x.ngay), ...p.days.map(d => d.date)].filter(Boolean).sort();
   const finish = allDates.length ? allDates[allDates.length - 1] : null;
   const xong = items.some(x => x.preset === 'lap_tb');
@@ -1673,7 +1677,7 @@ function renderTdAlert() {
   else { el.className = 'tdal ok'; el.textContent = '✅ Đúng tiến độ; nhật ký và hồ sơ nghiệm thu khớp nhau'; }
 }
 
-const HD_F1 = ['soHD', 'ngayHD', 'ten', 'goiThau', 'hangMuc', 'diaDiem', 'viTriTru', 'khoiCong', 'thoiHan', 'hoanThanh', 'hopDong'];
+const HD_F1 = ['soHD', 'ngayHD', 'ten', 'goiThau', 'hangMuc', 'diaDiem', 'viTriTru', 'khoiCong', 'thoiHan', 'hoanThanh', 'hoanThanhTT', 'hopDong'];
 const HD_F2 = ['cdt', 'cdtTat', 'gsCdt', 'cvGsCdt', 'tongThau', 'gsTongThau', 'cvGsTongThau', 'dvtc', 'qlNhatKy', 'cvQlNhatKy', 'ntDaiDien', 'giamDoc', 'dvTN', 'nguoiTN', 'cvTN'];
 function fieldHtml(i, k) {
   const f = INFO_FIELDS.find(x => x[0] === k); const [, l, full, t] = f;
@@ -1691,7 +1695,7 @@ function renderHdPlan() {
   const p = P(), plan = ensurePlan(p);
   $('#hdPlan').innerHTML = `<div class="st2"><span>3. Kế hoạch thi công (tự chia theo ngày hợp đồng – sửa được)</span>${plan ? '<button class="add" id="bReplan">↻ Chia lại theo ngày hợp đồng</button>' : ''}</div>`
     + `<div class="row" style="font-size:13px"><b>Loại cột:</b><select class="in" id="loaiMong" style="width:auto">${Object.entries(LOAI_MONG).map(([k, v]) => `<option value="${k}" ${(p.loaiMong || 'betong') === k ? 'selected' : ''}>${v}</option>`).join('')}</select>${p.loaiMong === 'thep' ? `<label style="display:flex;gap:5px;align-items:center;margin-left:10px"><input type="checkbox" id="coDuong" ${p.khongDuong ? '' : 'checked'}> Hợp đồng có thi công đường tạm (mở đường tiếp cận)</label>` : ''}</div>`
-    + (!plan ? '<div class="empty">Điền <b>Ngày khởi công</b> và <b>Ngày hoàn thành</b> ở mục 1 để công cụ chia các giai đoạn.</div>'
+    + (!plan ? '<div class="empty">Điền <b>Ngày khởi công</b> và <b>Thời hạn hợp đồng</b> (hoặc ngày hoàn thành) ở mục 1 để công cụ chia các giai đoạn.</div>'
     : `<div class="row" style="font-size:13px;flex-wrap:wrap"><span>🌧 Số ngày mưa ghi vào nhật ký:</span><input class="in" type="number" min="0" id="rainN" value="${rainTotal(p) || Math.min(slackOf(p), Math.max(1, Math.round(SS(p).length * 2)))}" style="width:70px">
         <button class="btn sm" id="bRain">Tự xếp ngày mưa</button>${rainTotal(p) ? '<button class="btn sm" id="bRain0">Bỏ ngày mưa</button>' : ''}<small class="s-mu">Tối đa ${slackOf(p)} ngày để không chậm hợp đồng</small></div>
       <table class="td"><tr><th>Giai đoạn</th><th style="width:140px">Bắt đầu</th><th style="width:140px">Kết thúc</th><th style="width:62px">Ngày làm</th><th style="width:76px">Ngày mưa</th></tr>
@@ -1712,7 +1716,12 @@ const soNgayHD = i => parseInt(i.thoiHan) > 0 ? parseInt(i.thoiHan) : (i.khoiCon
 function hanSummary(p, finish) {
   const i = p.info, n = soNgayHD(i); if (!i.khoiCong || !n) return '';
   let s = `📅 Hợp đồng: ${n} ngày kể từ ngày khởi công ${vnDate(i.khoiCong)} → hạn hoàn thành ${vnDate(addDays(i.khoiCong, n - 1))}.`, cls = 'note';
-  if (finish) {
+  if (i.hoanThanhTT) {
+    const used = diffDays(i.khoiCong, i.hoanThanhTT) + 1;
+    s += ` Hoàn thành thực tế ${vnDate(i.hoanThanhTT)} = ngày thứ ${used}/${n}: ` + (used <= n ? `đúng hạn${n - used ? `, sớm ${n - used} ngày` : ''}.` : `CHẬM ${used - n} ngày so với hợp đồng.`);
+    if (used > n) cls = 'note s-err';
+  }
+  if (finish && finish !== i.hoanThanhTT) {
     const used = diffDays(i.khoiCong, finish) + 1;
     s += ` Hồ sơ kết thúc ${vnDate(finish)} = ngày thứ ${used}/${n}: ` + (used <= n ? `đảm bảo tiến độ, còn dư ${n - used} ngày.` : `CHẬM ${used - n} ngày so với hợp đồng.`);
     if (used > n) cls = 'note s-err';
@@ -1732,7 +1741,7 @@ $('#mHd').addEventListener('input', e => {
   const el = e.target, p = P();
   if (el.dataset.info) {
     p.info[el.dataset.info] = el.value; syncHan(p, el.dataset.info, $('#mHd')); save(); renderHead();
-    if (['khoiCong', 'hoanThanh', 'thoiHan'].includes(el.dataset.info)) renderHdPlan();
+    if (['khoiCong', 'hoanThanh', 'hoanThanhTT', 'thoiHan'].includes(el.dataset.info)) renderHdPlan();
     if (['soHD', 'ngayHD', 'tongThau', 'cdt', 'dvtc'].includes(el.dataset.info)) { const h = $('#mHd [data-info="hopDong"]'); if (h) h.placeholder = hdText({...p.info, hopDong: ''}); }
     renderHdStatus();
   }
